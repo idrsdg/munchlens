@@ -18,7 +18,7 @@ import AlisverisPage from "@/app/(app)/alisveris/page";
 import ProfilClient from "@/app/(app)/profil/profil-client";
 import FotografPage from "@/app/(app)/fotograf/page";
 import FotografYukle from "@/components/fotograf-yukle/fotograf-yukle";
-import FiyatlarPage from "@/app/fiyatlar/page";
+import UpgradeSoon from "@/app/ust-paket/upgrade-soon";
 import GirisPage from "@/app/(auth)/giris/page";
 import OnboardingClient from "@/app/onboarding/onboarding-client";
 import LandingPage from "@/app/landing-page";
@@ -30,7 +30,13 @@ import {
 type Route = { body: unknown; delay?: number; status?: number };
 
 function mockRoute(path: string, method: string): Route | null {
-  if (path.startsWith("/api/ai/fotograf-analiz")) return { body: sampleAnalysis, delay: 900 };
+  if (path.startsWith("/api/ai/fotograf-analiz")) {
+    // `?limit=1`: günlük hak dolmuş hâli (sunucunun 429 yanıtının birebir biçimi).
+    const full = new URLSearchParams(location.search).get("limit") === "1";
+    if (method === "GET") return { body: { remaining: full ? 0 : 2, limit: 2 } };
+    if (full) return { body: { error: "Bugünlük ücretsiz hakkın doldu.", code: "photo_limit", remaining: 0, limit: 2, upgradeRequired: true }, status: 429 };
+    return { body: { ...sampleAnalysis, remaining: 1, limit: 2 }, delay: 900 };
+  }
   if (path.startsWith("/api/plan")) return { body: { plan: samplePlan } };
   if (path.startsWith("/api/tarifler/kaydet")) return { body: { ok: true } };
   if (path.startsWith("/api/tarifler/")) return { body: sampleRecipeDetail };
@@ -98,7 +104,7 @@ const sum = (k: "calories" | "proteinG" | "carbG" | "fatG") => sampleLogs.reduce
 
 const PAGES: Record<string, { shell: boolean; render: () => React.ReactNode }> = {
   acilis: { shell: false, render: () => <LandingPage /> },
-  fiyatlar: { shell: false, render: () => <FiyatlarPage /> },
+  "ust-paket": { shell: false, render: () => <UpgradeSoon /> },
   giris: { shell: false, render: () => <GirisPage /> },
   onboarding: { shell: false, render: () => <OnboardingClient /> },
   dashboard: {

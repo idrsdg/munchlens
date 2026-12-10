@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
-import { Camera, X, Check, Loader2 } from "lucide-react";
+import { Camera, X, Check, Loader2, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import MealScan from "@/components/motion/meal-scan";
@@ -83,6 +84,18 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
   const [arrived, setArrived] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Günlük ücretsiz hak (sunucu sayar; burada yalnız gösterilir). null = bilinmiyor → hiçbir şey gösterme.
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const limitReached = remaining === 0;
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/ai/fotograf-analiz")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d && typeof d.remaining === "number") setRemaining(d.remaining); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
 
   const MEAL_LABELS: Record<string, string> = {
     kahvalti: t.dashboard.breakfast,
@@ -117,10 +130,15 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
 
       const data = await res.json();
 
+      if (res.status === 429 && data.code === "photo_limit") {
+        setRemaining(0);
+        return;
+      }
       if (!res.ok) {
         setError(data.error || t.photo.analysisFailed);
         return;
       }
+      if (typeof data.remaining === "number") setRemaining(data.remaining);
 
       setArrived(new Set());
       setDetected(data.foods || []);
@@ -225,8 +243,19 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
               onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
             />
 
+            {/* Hak doldu: sakin bir kart + fiyatsız üst paket bağlantısı */}
+            {limitReached && detected.length === 0 && (
+              <div data-in className="ml-rise rounded-2xl border border-orange-200 dark:border-orange-900 bg-orange-50 dark:bg-orange-950/40 p-4 text-center" role="status">
+                <p className="font-semibold text-orange-800 dark:text-orange-300">{t.photo.limitTitle}</p>
+                <p className="text-sm text-orange-700/80 dark:text-orange-300/80 mt-1">{t.photo.limitDesc}</p>
+                <Button asChild className="mt-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white gap-1.5">
+                  <Link href="/ust-paket"><Sparkles className="h-4 w-4" />{t.photo.upgradeCta}</Link>
+                </Button>
+              </div>
+            )}
+
             {/* Analyze button */}
-            {preview && detected.length === 0 && (
+            {preview && detected.length === 0 && !limitReached && (
               <Button
                 data-ml-analyze
                 className="w-full bg-orange-500 hover:bg-orange-600"
@@ -245,6 +274,13 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
                   </>
                 )}
               </Button>
+            )}
+
+            {/* Kalan hak: analiz düğmesinin altında küçük, sessiz satır */}
+            {remaining !== null && remaining > 0 && detected.length === 0 && (
+              <p className="text-center text-xs text-muted-foreground tabular-nums">
+                {remaining === 1 ? t.photo.quotaLeftOne : t.photo.quotaLeft.replace("{n}", String(remaining))}
+              </p>
             )}
 
             {/* Error message */}

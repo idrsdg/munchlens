@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-const PAGES = ["acilis", "fiyatlar", "giris", "onboarding", "dashboard", "fotograf", "tarama", "plan", "tarifler", "tarif-detay", "analizler", "takip", "alisveris", "profil"];
+const PAGES = ["acilis", "ust-paket", "giris", "onboarding", "dashboard", "fotograf", "tarama", "plan", "tarifler", "tarif-detay", "analizler", "takip", "alisveris", "profil"];
 
 /** YALNIZ GELİŞTİRME: hareket önizlemesi dizini. Üretimde 404. */
 export default function DevPreviewIndex() {
