@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion, useInView, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,87 +11,64 @@ import {
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import LanguageSwitcher from "@/components/language-switcher";
+import Reveal from "@/components/motion/reveal";
+import SpringNumber from "@/components/motion/spring-number";
+import MealScan, { type ScanFood } from "@/components/motion/meal-scan";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import { usePress } from "@/components/motion/press";
+import { SPRING_SOFT, SPRING_UI, createSpringSystem } from "@/lib/motion/spring";
+
+// Hareket dili (motion kit): bu yüzeyin TEK imzası "AI Showcase"teki fotoğraf → karolar → makro halkası.
+// Diğer her şey sakin: bölümler görününce bir kez yükselir, sayılar yayla sayar, kartlar basınca ezilir.
+// Süzülen emoji parçacıkları, nabız gibi atan bulanık lekeler ve sonsuz döngüler kaldırıldı.
 
 // ─── Animated Counter ─────────────────────────────────────────────────────────
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const mv = useMotionValue(0);
-  const spring = useSpring(mv, { duration: 2000, bounce: 0 });
-
-  useEffect(() => {
-    if (inView) mv.set(to);
-  }, [inView, mv, to]);
-
-  useEffect(() => {
-    return spring.on("change", (v) => {
-      if (ref.current) ref.current.textContent = Math.round(v).toLocaleString() + suffix;
-    });
-  }, [spring, suffix]);
-
-  return <span ref={ref}>0</span>;
-}
-
-// ─── Floating Food ────────────────────────────────────────────────────────────
-const FOODS = ["🥗", "🍎", "🥑", "🫐", "🍇", "🥦", "🍊", "🥝", "🍓", "🥕"];
-function FloatingFoods() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
-      {FOODS.map((food, i) => (
-        <motion.span
-          key={i}
-          className="absolute text-3xl md:text-4xl opacity-20"
-          style={{
-            left: `${(i * 11 + 5) % 90}%`,
-            top: `${(i * 17 + 10) % 85}%`,
-          }}
-          animate={{
-            y: [-10, 10, -10],
-            rotate: [-5, 5, -5],
-            opacity: [0.15, 0.3, 0.15],
-          }}
-          transition={{
-            duration: 3 + i * 0.4,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: i * 0.3,
-          }}
-        >
-          {food}
-        </motion.span>
-      ))}
-    </div>
-  );
+  return <SpringNumber to={to} suffix={suffix} />;
 }
 
 // ─── Mock App Card ─────────────────────────────────────────────────────────────
+/** Halka ve makro çubukları açılışta bir kez yayla dolar; sonra sakin kalır (döngü yok). */
+function useSpringFills(targets: number[]) {
+  const refs = useRef<(SVGCircleElement | HTMLDivElement | null)[]>([]);
+  useLayoutEffect(() => {
+    const sys = createSpringSystem({
+      onFrame: () => {
+        springs.forEach((s, i) => {
+          const el = refs.current[i];
+          const v = Math.max(0, sys.value(s));
+          if (el instanceof SVGCircleElement) el.setAttribute("stroke-dasharray", `${v.toFixed(2)} 100`);
+          else if (el) el.style.width = `${v.toFixed(2)}%`;
+        });
+      },
+    });
+    const springs = targets.map(() => sys.add(0, SPRING_SOFT, 0.05));
+    const t = window.setTimeout(() => springs.forEach((s, i) => sys.set(s, targets[i])), 350);
+    return () => { window.clearTimeout(t); sys.stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return refs;
+}
+
 function MockAppCard() {
   const t = useT();
-  const [calorie, setCalorie] = useState(1245);
-  const [animIdx, setAnimIdx] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCalorie((c) => c + Math.floor(Math.random() * 50 + 10));
-      setAnimIdx((i) => (i + 1) % 3);
-    }, 2500);
-    return () => clearInterval(timer);
-  }, []);
+  const calorie = 1245;
+  const macros = [
+    { label: t.dashboard.protein, val: 87, max: 150, color: "bg-blue-500" },
+    { label: t.dashboard.carbs, val: 142, max: 200, color: "bg-amber-500" },
+    { label: t.dashboard.fat, val: 38, max: 65, color: "bg-rose-500" },
+  ];
+  const fills = useSpringFills([(calorie / 2000) * 100, ...macros.map((m) => (m.val / m.max) * 100)]);
 
   const meals = [
     { label: t.dashboard.breakfast, name: "Yulaf Ezmesi + Meyve", cal: 380, done: true },
     { label: t.dashboard.lunch, name: "Izgara Tavuk Salatası", cal: 450, done: true },
-    { label: t.dashboard.dinner, name: "Somon + Quinoa", cal: animIdx === 1 ? 520 : 415, done: animIdx >= 1 },
-    { label: t.dashboard.snack, name: "Yoğurt + Fındık", cal: 195, done: animIdx === 2 },
+    { label: t.dashboard.dinner, name: "Somon + Quinoa", cal: 415, done: false },
+    { label: t.dashboard.snack, name: "Yoğurt + Fındık", cal: 195, done: false },
   ];
 
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 p-5 w-full max-w-sm mx-auto"
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.4 }}
-    >
+    <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 p-5 w-full max-w-sm mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -109,12 +85,11 @@ function MockAppCard() {
         <div className="relative w-16 h-16 shrink-0">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
             <circle cx="18" cy="18" r="15" fill="none" stroke="#fed7aa" strokeWidth="3" />
-            <motion.circle
-              cx="18" cy="18" r="15" fill="none"
+            <circle
+              ref={(el) => { fills.current[0] = el; }}
+              cx="18" cy="18" r="15" fill="none" pathLength={100}
               stroke="#f97316" strokeWidth="3" strokeLinecap="round"
-              strokeDasharray="94.2"
-              animate={{ strokeDashoffset: 94.2 - (calorie / 2000) * 94.2 }}
-              transition={{ duration: 0.8 }}
+              strokeDasharray="0 100"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -131,20 +106,11 @@ function MockAppCard() {
 
       {/* Macro bars */}
       <div className="mb-4 space-y-2">
-        {[
-          { label: t.dashboard.protein, val: 87, max: 150, color: "bg-blue-500" },
-          { label: t.dashboard.carbs, val: 142, max: 200, color: "bg-amber-500" },
-          { label: t.dashboard.fat, val: 38, max: 65, color: "bg-rose-500" },
-        ].map((m) => (
+        {macros.map((m, i) => (
           <div key={m.label} className="flex items-center gap-2 text-xs">
             <span className="text-muted-foreground w-10 shrink-0">{m.label}</span>
             <div className="flex-1 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <motion.div
-                className={cn("h-full rounded-full", m.color)}
-                initial={{ width: 0 }}
-                animate={{ width: `${(m.val / m.max) * 100}%` }}
-                transition={{ duration: 1, delay: 0.8 }}
-              />
+              <div ref={(el) => { fills.current[i + 1] = el; }} className={cn("h-full rounded-full", m.color)} style={{ width: 0 }} />
             </div>
             <span className="font-semibold text-[10px] w-10 text-right">{m.val}g</span>
           </div>
@@ -153,14 +119,12 @@ function MockAppCard() {
 
       {/* Meals */}
       <div className="space-y-2">
-        {meals.map((m, i) => (
-          <motion.div
+        {meals.map((m) => (
+          <div
             key={m.label}
-            className={cn("flex items-center gap-3 p-2.5 rounded-xl text-xs transition-colors",
+            className={cn("flex items-center gap-3 p-2.5 rounded-xl text-xs",
               m.done ? "bg-green-50 dark:bg-green-950/30" : "bg-gray-50 dark:bg-gray-800/50"
             )}
-            animate={animIdx === i ? { scale: [1, 1.02, 1] } : {}}
-            transition={{ duration: 0.4 }}
           >
             <span>{m.label.split(" ")[0]}</span>
             <div className="flex-1">
@@ -168,10 +132,10 @@ function MockAppCard() {
               <p className="text-muted-foreground text-[10px]">{m.cal} kcal</p>
             </div>
             {m.done && <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />}
-          </motion.div>
+          </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -189,23 +153,19 @@ function PhotoStrip() {
   return (
     <div className="flex gap-3 overflow-x-auto scrollbar-none py-2 px-4">
       {STRIP_PHOTOS.map((photo, i) => (
-        <motion.div
+        <Reveal
           key={i}
-          className="shrink-0 w-44 h-28 rounded-2xl overflow-hidden relative group"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: i * 0.08 }}
-          whileHover={{ scale: 1.05, transition: { duration: 0.2 } }}
+          order={i}
+          className="ml-lift shrink-0 w-44 h-28 rounded-2xl overflow-hidden relative group"
         >
           <img
             src={photo.src}
             alt={photo.alt}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            className="w-full h-full object-cover"
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        </motion.div>
+        </Reveal>
       ))}
     </div>
   );
@@ -213,53 +173,33 @@ function PhotoStrip() {
 
 // ─── Step Card ────────────────────────────────────────────────────────────────
 function StepCard({ step, title, desc, emoji, delay }: { step: number; title: string; desc: string; emoji: string; delay: number }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay }}
-      className="flex flex-col items-center text-center p-6"
-    >
-      <motion.div
-        className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-orange-500 flex items-center justify-center text-3xl shadow-xl shadow-primary/30 mb-4"
-        whileHover={{ scale: 1.1, rotate: 5 }}
-        transition={{ type: "spring", stiffness: 400 }}
-      >
+    <Reveal order={Math.round(delay * 5)} className="flex flex-col items-center text-center p-6">
+      <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-orange-500 flex items-center justify-center text-3xl shadow-xl shadow-primary/30 mb-4">
         {emoji}
-      </motion.div>
+      </div>
       <div className="w-8 h-8 rounded-full bg-primary text-white text-sm font-black flex items-center justify-center mb-3">
         {step}
       </div>
       <h3 className="font-bold text-lg mb-2">{title}</h3>
       <p className="text-sm text-muted-foreground max-w-xs">{desc}</p>
-    </motion.div>
+    </Reveal>
   );
 }
 
 // ─── Feature Card ─────────────────────────────────────────────────────────────
 function FeatureCard({ emoji, title, desc, gradient, delay }: any) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-30px" });
-
+  const press = usePress<HTMLDivElement>(0.4);
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={inView ? { opacity: 1, scale: 1 } : {}}
-      transition={{ duration: 0.5, delay }}
-      whileHover={{ y: -6, transition: { duration: 0.2 } }}
-      className="bg-card border border-border rounded-2xl p-5 space-y-3 hover:shadow-lg transition-shadow"
-    >
-      <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-gradient-to-br", gradient)}>
-        {emoji}
+    <Reveal order={Math.round(delay * 10)}>
+      <div ref={press} className="ml-lift h-full bg-card border border-border rounded-2xl p-5 space-y-3 hover:shadow-lg transition-shadow">
+        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-gradient-to-br", gradient)}>
+          {emoji}
+        </div>
+        <h3 className="font-bold">{title}</h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
       </div>
-      <h3 className="font-bold">{title}</h3>
-      <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
-    </motion.div>
+    </Reveal>
   );
 }
 
@@ -270,51 +210,77 @@ const TESTIMONIALS = [
   { name: "Selin T.", avatar: "👩", text: "Haftalık AI planı muhteşem. Her hafta farklı ve sağlıklı öğünler öneriyor, hiç sıkılmıyorum.", stars: 5, goal: "Sağlıklı yaşam" },
 ];
 
+/**
+ * Yorumlar tek bir şeritte durur; şerit seçili yoruma yayla kayar (çapraz geçiş yok). Noktaların göstergesi de
+ * aynı düğüm olarak kayar. Otomatik ilerleme sürer; üzerine gelince ya da odaktayken durur.
+ */
 function TestimonialSlider() {
   const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const sysRef = useRef<{ go: (i: number) => void } | null>(null);
 
-  useEffect(() => {
-    const timer = setInterval(() => setIdx((i) => (i + 1) % TESTIMONIALS.length), 4000);
-    return () => clearInterval(timer);
+  useLayoutEffect(() => {
+    const sys = createSpringSystem({
+      onFrame: () => { if (trackRef.current) trackRef.current.style.transform = `translate3d(${(-sys.value(s) * 100).toFixed(3)}%, 0, 0)`; },
+    });
+    const s = sys.add(0, SPRING_UI, 0.0005);
+    sysRef.current = { go: (i) => sys.set(s, i) };
+    return () => { sys.stop(); sysRef.current = null; };
   }, []);
 
+  useEffect(() => { sysRef.current?.go(idx); }, [idx]);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(() => setIdx((i) => (i + 1) % TESTIMONIALS.length), 4000);
+    return () => clearInterval(timer);
+  }, [paused]);
+
   return (
-    <div className="relative overflow-hidden">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={idx}
-          initial={{ opacity: 0, x: 60 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -60 }}
-          transition={{ duration: 0.4 }}
-          className="bg-card border border-border rounded-3xl p-6 max-w-md mx-auto"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-3xl">{TESTIMONIALS[idx].avatar}</span>
-            <div>
-              <p className="font-bold">{TESTIMONIALS[idx].name}</p>
-              <div className="flex gap-0.5">
-                {Array.from({ length: TESTIMONIALS[idx].stars }).map((_, i) => (
-                  <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
-                ))}
+    <div
+      className="relative"
+      onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}
+    >
+      <div className="overflow-hidden max-w-md mx-auto rounded-3xl">
+        <div ref={trackRef} className="flex">
+          {TESTIMONIALS.map((tm, i) => (
+            <div key={tm.name} className="w-full shrink-0 px-0.5" aria-hidden={i !== idx}>
+              <div className="bg-card border border-border rounded-3xl p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-3xl">{tm.avatar}</span>
+                  <div>
+                    <p className="font-bold">{tm.name}</p>
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: tm.stars }).map((_, j) => (
+                        <Star key={j} className="h-3 w-3 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                  </div>
+                  <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 text-xs font-bold">
+                    {tm.goal}
+                  </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed italic">"{tm.text}"</p>
               </div>
             </div>
-            <Badge className="ml-auto bg-primary/10 text-primary border-primary/20 text-xs font-bold">
-              {TESTIMONIALS[idx].goal}
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground leading-relaxed italic">"{TESTIMONIALS[idx].text}"</p>
-        </motion.div>
-      </AnimatePresence>
+          ))}
+        </div>
+      </div>
 
       {/* Dots */}
-      <div className="flex justify-center gap-2 mt-4">
+      <div className="group/pill relative flex justify-center gap-2 mt-4 w-fit mx-auto">
+        <SlidingPill activeKey={idx} className="rounded-full bg-primary" />
         {TESTIMONIALS.map((_, i) => (
           <button
             key={i}
             type="button"
+            data-pill-key={i}
+            aria-label={`${i + 1} / ${TESTIMONIALS.length}`}
+            aria-current={i === idx}
             onClick={() => setIdx(i)}
-            className={cn("w-2 h-2 rounded-full transition-all", i === idx ? "bg-primary w-6" : "bg-border")}
+            className={cn("relative h-2 rounded-full transition-[width] duration-300", i === idx ? "w-6 bg-primary group-data-[pill-ready]/pill:bg-transparent" : "w-2 bg-border")}
           />
         ))}
       </div>
@@ -323,89 +289,56 @@ function TestimonialSlider() {
 }
 
 // ─── AI Showcase ─────────────────────────────────────────────────────────────
+const SHOWCASE_PHOTO = "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80";
+/** Örnek kase (fotoğraftaki yemekler); adlar dile göre. Değerler gösterim içindir. */
+const SHOWCASE_MACROS = [
+  { calories: 112, protein: 1.4, carbs: 6, fat: 10.3 },
+  { calories: 131, protein: 7, carbs: 22, fat: 2 },
+  { calories: 108, protein: 2, carbs: 25, fat: 0.2 },
+  { calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2 },
+];
+
+/** Bu yüzeyin imzası: sahne görünür olunca yemekler fotoğraftan kalkıp makro halkasına uçar. */
 function AIShowcase() {
   const t = useT();
-  const [step, setStep] = useState(0);
-  const steps = [
-    { label: t.landing.aiStepPhoto, icon: "📸" },
-    { label: t.landing.aiStepAnalyzing, icon: "🤖" },
-    { label: t.landing.aiStepReady, icon: "✅" },
-  ];
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playKey, setPlayKey] = useState(0);
+  const [arrived, setArrived] = useState(0);
+  const foods: ScanFood[] = useMemo(
+    () => SHOWCASE_MACROS.map((m, i) => ({ ...m, name: t.landing.aiFoods[i] ?? "" })),
+    [t],
+  );
 
   useEffect(() => {
-    const timer = setInterval(() => setStep((s) => (s + 1) % 3), 2000);
-    return () => clearInterval(timer);
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setInView(true); io.disconnect(); } }, { threshold: 0.45 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <motion.div
-      className="relative rounded-3xl overflow-hidden shadow-2xl max-w-sm mx-auto"
-      initial={{ opacity: 0, x: 40 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-    >
-      <img
-        src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
+    <div ref={ref} className="relative max-w-sm mx-auto rounded-3xl bg-card border border-border shadow-2xl p-3">
+      <MealScan
+        photo={SHOWCASE_PHOTO}
         alt="AI food analysis"
-        className="w-full h-64 object-cover"
+        foods={foods}
+        play={inView}
+        playKey={playKey}
+        onArrive={() => setArrived((n) => n + 1)}
+        stageClassName="h-64"
+        labels={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat, kcal: "kcal", ring: t.photo.macroRing }}
       />
-      {/* Scanning overlay */}
-      <motion.div
-        className="absolute inset-0 border-2 border-primary/60 rounded-3xl"
-        animate={{ opacity: [0.4, 0.8, 0.4] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute left-0 right-0 h-0.5 bg-primary/70 shadow-lg shadow-primary"
-        animate={{ top: ["10%", "90%", "10%"] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-      />
-      {/* Result card */}
-      <div className="absolute bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md p-4">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            {step === 2 ? (
-              <div className="space-y-2">
-                <p className="font-bold text-sm flex items-center gap-1.5">
-                  <span>✅</span> {t.landing.aiDetectedFood}
-                </p>
-                <div className="grid grid-cols-4 gap-1.5 text-center">
-                  {[
-                    { label: t.analysis.calorie, val: "387", color: "text-orange-600" },
-                    { label: t.dashboard.protein, val: "12g", color: "text-blue-600" },
-                    { label: t.dashboard.carbs, val: "58g", color: "text-amber-600" },
-                    { label: t.dashboard.fat, val: "8g", color: "text-rose-600" },
-                  ].map((n) => (
-                    <div key={n.label} className="bg-muted/50 rounded-xl p-1.5">
-                      <p className={cn("font-black text-sm", n.color)}>{n.val}</p>
-                      <p className="text-[9px] text-muted-foreground">{n.label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="font-semibold text-sm flex items-center gap-2">
-                <span className="text-xl">{steps[step].icon}</span>
-                {steps[step].label}
-                <motion.span
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{ duration: 0.8, repeat: Infinity }}
-                >
-                  ...
-                </motion.span>
-              </p>
-            )}
-          </motion.div>
-        </AnimatePresence>
+      <div className="flex items-center justify-between px-1 pt-3 pb-1">
+        <p className="text-sm font-semibold flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-primary" /> {arrived >= foods.length ? t.landing.aiStepReady : t.landing.aiStepAnalyzing}
+        </p>
+        <Button variant="ghost" size="sm" className="rounded-xl text-xs h-8" onClick={() => { setArrived(0); setPlayKey((k) => k + 1); }}>
+          {t.landing.aiReplay}
+        </Button>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -463,61 +396,33 @@ export default function LandingPage() {
         {/* Background gradient */}
         <div className="absolute inset-0 z-0 bg-gradient-to-br from-orange-50 via-background to-violet-50 dark:from-orange-950/20 dark:via-background dark:to-violet-950/20" />
         {/* Blob */}
-        <motion.div
-          className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl z-0"
-          animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-          transition={{ duration: 8, repeat: Infinity }}
-        />
-        <motion.div
-          className="absolute bottom-10 left-10 w-56 h-56 bg-violet-400/10 rounded-full blur-3xl z-0"
-          animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
-          transition={{ duration: 6, repeat: Infinity }}
-        />
-        <FloatingFoods />
+        <div className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl z-0" />
+        <div className="absolute bottom-10 left-10 w-56 h-56 bg-violet-400/10 rounded-full blur-3xl z-0" />
 
         <div className="relative z-10 max-w-6xl mx-auto w-full">
           <div className="flex flex-col lg:flex-row items-center gap-12">
             {/* Left */}
             <div className="flex-1 text-center lg:text-left">
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-              >
+              <div>
                 <Badge className="bg-primary/10 text-primary border-primary/20 mb-5 text-sm px-4 py-1.5">
                   <Sparkles className="h-3.5 w-3.5 mr-1.5" />
                   {t.landing.aiBadge}
                 </Badge>
-              </motion.div>
+              </div>
 
-              <motion.h1
-                className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-              >
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
                 {t.landing.heroTitle.split(" ").slice(0, -3).join(" ")}{" "}
                 <span className="bg-gradient-to-r from-primary via-orange-500 to-rose-500 bg-clip-text text-transparent">
                   {t.landing.heroTitle.split(" ").slice(-3).join(" ")}
                 </span>{" "}
                 🥗
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-              >
+              <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
                 {t.landing.heroDesc}
-              </motion.p>
+              </p>
 
-              <motion.div
-                className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              >
+              <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-8">
                 <Link href="/giris">
                   <Button className="h-13 px-8 rounded-2xl bg-gradient-to-r from-primary to-orange-500 hover:opacity-90 shadow-xl shadow-primary/30 font-bold text-base w-full sm:w-auto">
                     {t.landing.heroCtaPrimary} <ArrowRight className="h-5 w-5 ml-2" />
@@ -528,26 +433,16 @@ export default function LandingPage() {
                     {t.landing.heroCtaSecondary}
                   </Button>
                 </Link>
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="flex items-center gap-4 justify-center lg:justify-start text-sm text-muted-foreground"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-              >
+              <div className="flex items-center gap-4 justify-center lg:justify-start text-sm text-muted-foreground">
                 {[`✓ ${t.landing.trustFree}`, `✓ ${t.landing.trustNoCard}`, `✓ ${t.landing.trustSetup}`].map((item) => (
                   <span key={item} className="flex items-center gap-1">{item}</span>
                 ))}
-              </motion.div>
+              </div>
 
               {/* Social proof row */}
-              <motion.div
-                className="flex items-center gap-3 justify-center lg:justify-start mt-6"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.7 }}
-              >
+              <div className="flex items-center gap-3 justify-center lg:justify-start mt-6">
                 <div className="flex -space-x-2">
                   {["🧑‍🦱", "👩", "👨‍🦰", "👩‍🦳"].map((face, i) => (
                     <div key={i} className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-100 to-rose-100 border-2 border-background flex items-center justify-center text-sm">
@@ -558,7 +453,7 @@ export default function LandingPage() {
                 <p className="text-sm text-muted-foreground">
                   <span className="font-bold text-foreground">2.000+</span> {t.landing.socialProof}
                 </p>
-              </motion.div>
+              </div>
             </div>
 
             {/* Right — App mockup */}
@@ -569,13 +464,9 @@ export default function LandingPage() {
         </div>
 
         {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-6 left-0 right-0 flex justify-center z-10"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
+        <div className="absolute bottom-6 left-0 right-0 flex justify-center z-10">
           <ChevronDown className="h-6 w-6 text-muted-foreground" />
-        </motion.div>
+        </div>
       </section>
 
       {/* Stats */}
@@ -599,16 +490,11 @@ export default function LandingPage() {
 
       {/* Food photo strip */}
       <section className="py-10 overflow-hidden bg-muted/20">
-        <motion.div
-          className="text-center mb-6 px-4"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-        >
+        <Reveal className="text-center mb-6 px-4">
           <p className="text-sm text-muted-foreground font-medium uppercase tracking-widest">
             {t.landing.foodStripLabel}
           </p>
-        </motion.div>
+        </Reveal>
         <PhotoStrip />
       </section>
 
@@ -620,12 +506,7 @@ export default function LandingPage() {
               <AIShowcase />
             </div>
             <div className="flex-1 order-1 lg:order-2 text-center lg:text-left">
-              <motion.div
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-              >
+              <Reveal>
                 <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300 border-0 mb-4">
                   <Camera className="h-3 w-3 mr-1" /> {t.landing.aiBadgeLabel}
                 </Badge>
@@ -657,7 +538,7 @@ export default function LandingPage() {
                     {t.landing.aiShowcaseCTA} <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
-              </motion.div>
+              </Reveal>
             </div>
           </div>
         </div>
@@ -666,19 +547,13 @@ export default function LandingPage() {
       {/* How it works */}
       <section className="py-20 px-4 bg-muted/20">
         <div className="max-w-5xl mx-auto">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
+          <Reveal className="text-center mb-12">
             <Badge className="bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300 border-0 mb-4">
               {t.landing.howBadge}
             </Badge>
             <h2 className="text-3xl md:text-4xl font-black mb-4">{t.landing.howTitle}</h2>
             <p className="text-muted-foreground max-w-lg mx-auto">{t.landing.howSubtitle}</p>
-          </motion.div>
+          </Reveal>
 
           <div className="grid md:grid-cols-3 gap-4 relative">
             {/* Connector line */}
@@ -694,17 +569,12 @@ export default function LandingPage() {
       {/* Features */}
       <section className="py-20 px-4">
         <div className="max-w-5xl mx-auto">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <Reveal className="text-center mb-12">
             <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-0 mb-4">
               <Leaf className="h-3 w-3 mr-1" />{t.landing.featuresBadge}
             </Badge>
             <h2 className="text-3xl md:text-4xl font-black mb-4">{t.landing.featuresTitle}</h2>
-          </motion.div>
+          </Reveal>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((f) => <FeatureCard key={f.title} {...f} />)}
@@ -715,18 +585,13 @@ export default function LandingPage() {
       {/* Gamification / Streak section */}
       <section className="py-20 px-4 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 dark:from-amber-950/20 dark:via-orange-950/20 dark:to-rose-950/20">
         <div className="max-w-5xl mx-auto">
-          <motion.div
-            className="text-center mb-10"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <Reveal className="text-center mb-10">
             <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-0 mb-4">
               🏆 {t.landing.gamiBadge}
             </Badge>
             <h2 className="text-3xl md:text-4xl font-black mb-4">{t.landing.gamiTitle}</h2>
             <p className="text-muted-foreground max-w-md mx-auto">{t.landing.gamiSubtitle}</p>
-          </motion.div>
+          </Reveal>
 
           <div className="grid sm:grid-cols-3 gap-4">
             {[
@@ -752,22 +617,14 @@ export default function LandingPage() {
                 badge: `🎯 ${t.landing.personalGoalBadge}`,
               },
             ].map(({ icon, bg, title, desc, badge }, i) => (
-              <motion.div
-                key={title}
-                className="bg-card border border-border rounded-2xl p-6 space-y-3 hover:shadow-lg transition-shadow"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
+              <Reveal key={title} className="bg-card border border-border rounded-2xl p-6 space-y-3 hover:shadow-lg transition-shadow ml-lift">
                 <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center", bg)}>
                   {icon}
                 </div>
                 <h3 className="font-bold text-lg">{title}</h3>
                 <p className="text-sm text-muted-foreground">{desc}</p>
                 <Badge className="bg-muted text-muted-foreground border-0 text-xs">{badge}</Badge>
-              </motion.div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -776,29 +633,19 @@ export default function LandingPage() {
       {/* Testimonials */}
       <section className="py-20 px-4">
         <div className="max-w-2xl mx-auto">
-          <motion.div
-            className="text-center mb-10"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <Reveal className="text-center mb-10">
             <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-0 mb-4">
               ⭐ {t.landing.testimonialBadge}
             </Badge>
             <h2 className="text-3xl font-black">{t.landing.testimonialTitle}</h2>
-          </motion.div>
+          </Reveal>
           <TestimonialSlider />
         </div>
       </section>
 
       {/* CTA — with food photo background */}
       <section className="py-20 px-4">
-        <motion.div
-          className="max-w-3xl mx-auto rounded-3xl relative overflow-hidden text-white text-center"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-        >
+        <Reveal className="max-w-3xl mx-auto rounded-3xl relative overflow-hidden text-white text-center">
           {/* Background food photo */}
           <div className="absolute inset-0">
             <img
@@ -809,16 +656,10 @@ export default function LandingPage() {
             <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-orange-600/90" />
           </div>
 
-          <FloatingFoods />
-
           <div className="relative p-10">
-            <motion.p
-              className="text-5xl mb-4"
-              animate={{ rotate: [0, 10, -10, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            >
+            <p className="text-5xl mb-4">
               🚀
-            </motion.p>
+            </p>
             <h2 className="text-3xl font-black mb-4">{t.landing.ctaTitle}</h2>
             <p className="text-white/80 mb-8 max-w-md mx-auto">
               {t.landing.ctaDesc}
@@ -834,7 +675,7 @@ export default function LandingPage() {
               <span>✓ {t.landing.ctaTrustTrial}</span>
             </div>
           </div>
-        </motion.div>
+        </Reveal>
       </section>
 
       {/* Footer */}
