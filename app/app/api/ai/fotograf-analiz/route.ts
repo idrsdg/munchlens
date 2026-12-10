@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { generateObject } from "ai";
 import { gpt4o, PHOTO_ANALYSIS_SYSTEM_PROMPT } from "@/lib/openai";
-import { checkRateLimit } from "@/lib/redis";
+import { redisQuotaStore } from "@/lib/redis";
+import { consumePhotoQuota, peekPhotoQuota, refundPhotoQuota } from "@/lib/photo-quota";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-const FREE_LIMIT = 5;   // ücretsiz: günde 5
-const PRO_LIMIT = 50;   // pro: günde 50
+// Günlük hak: ücretsiz kullanıcı İstanbul gününe göre 2 analiz (lib/photo-quota.ts). Sunucuda uygulanır.
 
 const FoodSchema = z.object({
   foods: z.array(
@@ -31,6 +31,26 @@ const FoodSchema = z.object({
   notes: z.string().optional(),
 });
 
+async function isProUser(userId: string): Promise<boolean> {
+  const [user] = await db.select({ isPro: users.isPro }).from(users).where(eq(users.id, userId));
+  return !!user?.isPro;
+}
+
+/** Kalan günlük hak (hak harcamaz): yükleme ekranındaki "Bugün N hakkın kaldı" için. */
+export async function GET() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Giriş yapmanız gerekiyor" }, { status: 401 });
+  }
+  try {
+    const q = await peekPhotoQuota(redisQuotaStore(), session.user.id, await isProUser(session.user.id));
+    return NextResponse.json({ remaining: q.remaining, limit: q.limit, resetAt: q.resetAt });
+  } catch (error) {
+    console.error("Fotoğraf hakkı okunamadı:", error);
+    return NextResponse.json({ error: "Hak bilgisi alınamadı" }, { status: 503 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -39,24 +59,7 @@ export async function POST(req: NextRequest) {
 
   const userId = session.user.id;
 
-  // Kullanıcı pro mu kontrol et
-  const [user] = await db.select({ isPro: users.isPro }).from(users).where(eq(users.id, userId));
-  const limit = user?.isPro ? PRO_LIMIT : FREE_LIMIT;
-
-  // Rate limit kontrolü
-  const rateLimit = await checkRateLimit(userId, "photo_analysis", limit);
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        error: "Günlük fotoğraf analizi limitinize ulaştınız.",
-        remaining: 0,
-        resetAt: rateLimit.resetAt,
-        upgradeRequired: !user?.isPro,
-      },
-      { status: 429 }
-    );
-  }
-
+  // Görsel yoksa hak harcanmaz.
   // Görsel al
   const formData = await req.formData();
   const file = formData.get("image") as File | null;
@@ -73,6 +76,30 @@ export async function POST(req: NextRequest) {
     imageUrl = `data:${mimeType};base64,${b64}`;
   } else {
     return NextResponse.json({ error: "Görsel bulunamadı" }, { status: 400 });
+  }
+
+  // Günlük hak (sunucu tarafı, atomik): sınır doluysa yapay zekâ çağrılmaz.
+  const store = redisQuotaStore();
+  const now = new Date();
+  let quota;
+  try {
+    quota = await consumePhotoQuota(store, userId, await isProUser(userId), now);
+  } catch (error) {
+    console.error("Fotoğraf hakkı kontrol edilemedi:", error);
+    return NextResponse.json({ error: "Şu an analiz yapılamıyor. Lütfen biraz sonra tekrar deneyin." }, { status: 503 });
+  }
+  if (!quota.allowed) {
+    return NextResponse.json(
+      {
+        error: "Bugünlük ücretsiz hakkın doldu.",
+        code: "photo_limit",
+        remaining: 0,
+        limit: quota.limit,
+        resetAt: quota.resetAt,
+        upgradeRequired: true,
+      },
+      { status: 429 }
+    );
   }
 
   try {
@@ -99,10 +126,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ...object,
-      remaining: rateLimit.remaining - 1,
+      remaining: quota.remaining,
+      limit: quota.limit,
     });
   } catch (error) {
     console.error("Fotoğraf analiz hatası:", error);
+    // Başarısız analiz hak yemez.
+    await refundPhotoQuota(store, userId, now).catch(() => {});
     return NextResponse.json(
       { error: "Analiz sırasında hata oluştu. Lütfen tekrar deneyin." },
       { status: 500 }

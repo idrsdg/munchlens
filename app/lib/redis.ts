@@ -17,6 +17,17 @@ function getRedis(): Redis {
 
 export { getRedis };
 
+/** Fotoğraf hakkı sayacı için Redis deposu (lib/photo-quota.ts). */
+export function redisQuotaStore(): import("./photo-quota").QuotaStore {
+  const c = getRedis();
+  return {
+    incr: (k) => c.incr(k),
+    decr: (k) => c.decr(k),
+    get: async (k) => Number((await c.get(k)) ?? 0),
+    expire: async (k, s) => { await c.expire(k, s); },
+  };
+}
+
 // Rate limit: kullanıcı başına günlük limit
 export async function checkRateLimit(
   userId: string,
