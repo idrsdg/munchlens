@@ -2,11 +2,13 @@
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
 import { Camera, X, Check, Loader2 } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
+import { cn } from "@/lib/utils";
+import MealScan from "@/components/motion/meal-scan";
+import { usePress } from "@/components/motion/press";
 
 interface DetectedFood {
   name: string;
@@ -26,13 +28,59 @@ interface Props {
   onSuccess: () => void;
 }
 
+/** Tespit edilen yemek satırı: gerçek düğme (aria-pressed), basma ezilmesi; karo halkaya varınca belirir. */
+function FoodRow({ food, on, arrived, onToggle }: { food: DetectedFood; on: boolean; arrived: boolean; onToggle: () => void }) {
+  const press = usePress<HTMLButtonElement>(0.5);
+  return (
+    <button
+      ref={press}
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      data-in={arrived || undefined}
+      className={cn(
+        "ml-rise w-full rounded-xl border bg-card px-4 py-3 text-left transition-[background-color,border-color,opacity] duration-200",
+        on ? "border-primary/60 bg-primary/5 dark:bg-primary/10" : "border-border opacity-60",
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-sm truncate">{food.name}</span>
+            <Badge
+              variant="outline"
+              className={`text-xs ${food.confidence > 0.8 ? "border-green-400 text-green-600 dark:text-green-400" : "border-yellow-400 text-yellow-600 dark:text-yellow-400"}`}
+            >
+              {Math.round(food.confidence * 100)}%
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">{food.portionDescription}</p>
+          <div className="flex gap-3 mt-1.5 text-xs text-muted-foreground">
+            <span>P: {food.protein}g</span>
+            <span>K: {food.carbs}g</span>
+            <span>Y: {food.fat}g</span>
+          </div>
+        </div>
+        <div className="text-right shrink-0">
+          <span className="font-bold text-primary tabular-nums">{Math.round(food.calories)}</span>
+          <span className="text-xs text-muted-foreground block">kcal</span>
+          <Check className={cn("ml-auto mt-1 h-4 w-4 text-primary transition-opacity", on ? "opacity-100" : "opacity-0")} />
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export default function FotografYukle({ mealType, date, onClose, onSuccess }: Props) {
+  const [sheetOpen, closeSheet] = useSheetClose(onClose);
   const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
+  const pickPress = usePress<HTMLButtonElement>(0.4);
   const [preview, setPreview] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [detected, setDetected] = useState<DetectedFood[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [arrived, setArrived] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +96,7 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
     reader.onload = (e) => {
       setPreview(e.target?.result as string);
       setDetected([]);
+      setArrived(new Set());
     };
     reader.readAsDataURL(file);
   }
@@ -73,8 +122,9 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
         return;
       }
 
+      setArrived(new Set());
       setDetected(data.foods || []);
-      setSelected(new Set(data.foods.map((_: any, i: number) => i)));
+      setSelected(new Set((data.foods || []).map((_: unknown, i: number) => i)));
     } catch {
       setError(t.photo.connectionError);
     } finally {
@@ -116,153 +166,130 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
     }
   }
 
+  function toggle(i: number) {
+    const next = new Set(selected);
+    if (next.has(i)) next.delete(i);
+    else next.add(i);
+    setSelected(next);
+  }
+
+  const allArrived = detected.length > 0 && arrived.size >= detected.length;
+
   return (
-    <Sheet open onOpenChange={onClose}>
-      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{t.photo.title} — {MEAL_LABELS[mealType]}</SheetTitle>
-        </SheetHeader>
+    <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
+      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto rounded-t-3xl">
+        <div className="mx-auto w-full max-w-xl">
+          <SheetHeader>
+            <SheetTitle>{t.photo.title} — {MEAL_LABELS[mealType]}</SheetTitle>
+          </SheetHeader>
 
-        <div className="mt-4 space-y-4">
-          {/* Photo selector */}
-          {!preview ? (
-            <div
-              className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center cursor-pointer hover:border-orange-300 transition-colors"
-              onClick={() => fileRef.current?.click()}
-            >
-              <Camera className="mx-auto h-10 w-10 text-gray-400 mb-3" />
-              <p className="font-medium text-gray-700">{t.photo.selectPhoto}</p>
-              <p className="text-sm text-gray-400 mt-1">{t.photo.fromGallery}</p>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-              />
-            </div>
-          ) : (
-            <div className="relative">
-              <img
-                src={preview}
+          <div className="mt-4 space-y-4">
+            {/* Photo selector */}
+            {!preview ? (
+              <button
+                ref={pickPress}
+                type="button"
+                className="block w-full border-2 border-dashed border-border rounded-2xl p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                onClick={() => fileRef.current?.click()}
+              >
+                <Camera className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
+                <p className="font-medium text-foreground">{t.photo.selectPhoto}</p>
+                <p className="text-sm text-muted-foreground mt-1">{t.photo.fromGallery}</p>
+              </button>
+            ) : (
+              <MealScan
+                photo={preview}
                 alt={t.photo.title}
-                className="w-full rounded-xl object-cover max-h-48"
-              />
-              <Button
-                size="sm"
-                variant="secondary"
-                className="absolute top-2 right-2"
-                onClick={() => { setPreview(null); setDetected([]); }}
+                foods={detected.length > 0 ? detected : null}
+                selected={selected}
+                labels={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat, kcal: t.common.kcal, ring: t.photo.macroRing }}
+                onArrive={(i) => setArrived((prev) => new Set(prev).add(i))}
               >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
-
-          {/* Analyze button */}
-          {preview && detected.length === 0 && (
-            <Button
-              className="w-full bg-orange-500 hover:bg-orange-600"
-              onClick={analyzePhoto}
-              disabled={analyzing}
-            >
-              {analyzing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t.photo.analyzing}
-                </>
-              ) : (
-                <>
-                  <Camera className="mr-2 h-4 w-4" />
-                  {t.photo.analyzeBtn}
-                </>
-              )}
-            </Button>
-          )}
-
-          {/* Error message */}
-          {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg">{error}</div>
-          )}
-
-          {/* Detected foods */}
-          {detected.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-medium">{t.photo.detected}</h3>
-                <span className="text-xs text-gray-400">{t.photo.tapToToggle}</span>
-              </div>
-
-              {detected.map((food, i) => (
-                <Card
-                  key={i}
-                  className={`cursor-pointer transition-all ${
-                    selected.has(i) ? "border-orange-400 bg-orange-50" : "opacity-60"
-                  }`}
-                  onClick={() => {
-                    const next = new Set(selected);
-                    if (next.has(i)) next.delete(i);
-                    else next.add(i);
-                    setSelected(next);
-                  }}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="absolute top-2 right-2 ml-glass text-foreground hover:bg-white/40"
+                  aria-label={t.common.close}
+                  onClick={() => { setPreview(null); setDetected([]); setArrived(new Set()); }}
                 >
-                  <CardContent className="py-3 px-4">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm">{food.name}</span>
-                          <Badge
-                            variant="outline"
-                            className={`text-xs ${food.confidence > 0.8 ? "border-green-400 text-green-600" : "border-yellow-400 text-yellow-600"}`}
-                          >
-                            {Math.round(food.confidence * 100)}%
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-0.5">{food.portionDescription}</p>
-                        <div className="flex gap-3 mt-1.5 text-xs text-gray-500">
-                          <span>P: {food.protein}g</span>
-                          <span>K: {food.carbs}g</span>
-                          <span>Y: {food.fat}g</span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className="font-bold text-orange-500">{Math.round(food.calories)}</span>
-                        <span className="text-xs text-gray-400 block">kcal</span>
-                        {selected.has(i) ? (
-                          <Check className="ml-auto mt-1 h-4 w-4 text-orange-500" />
-                        ) : null}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  <X className="h-4 w-4" />
+                </Button>
+              </MealScan>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+            />
 
-              {/* Total */}
-              <div className="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
-                <span className="text-sm text-gray-600">
-                  {selected.size} {t.photo.selectedCount}
-                </span>
-                <span className="font-bold">
-                  {Math.round(
-                    detected.filter((_, i) => selected.has(i)).reduce((s, f) => s + f.calories, 0)
-                  )} kcal
-                </span>
-              </div>
-
+            {/* Analyze button */}
+            {preview && detected.length === 0 && (
               <Button
+                data-ml-analyze
                 className="w-full bg-orange-500 hover:bg-orange-600"
-                disabled={selected.size === 0 || saving}
-                onClick={saveSelected}
+                onClick={analyzePhoto}
+                disabled={analyzing}
               >
-                {saving ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.common.saving}</>
+                {analyzing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t.photo.analyzing}
+                  </>
                 ) : (
-                  <><Check className="mr-2 h-4 w-4" /> {selected.size} {t.photo.saveSelected}</>
+                  <>
+                    <Camera className="mr-2 h-4 w-4" />
+                    {t.photo.analyzeBtn}
+                  </>
                 )}
               </Button>
-            </div>
-          )}
+            )}
+
+            {/* Error message */}
+            {error && (
+              <div className="bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300 text-sm p-3 rounded-lg">{error}</div>
+            )}
+
+            {/* Detected foods — each row appears as its tile lands in the ring */}
+            {detected.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-medium">{t.photo.detected}</h3>
+                  <span className="text-xs text-muted-foreground">{t.photo.tapToToggle}</span>
+                </div>
+
+                {detected.map((food, i) => (
+                  <FoodRow key={i} food={food} on={selected.has(i)} arrived={arrived.has(i)} onToggle={() => toggle(i)} />
+                ))}
+
+                {/* Total */}
+                <div data-in={allArrived || undefined} className="ml-rise bg-muted/60 rounded-lg p-3 flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">
+                    {selected.size} {t.photo.selectedCount}
+                  </span>
+                  <span className="font-bold tabular-nums">
+                    {Math.round(
+                      detected.filter((_, i) => selected.has(i)).reduce((s, f) => s + f.calories, 0)
+                    )} kcal
+                  </span>
+                </div>
+
+                <Button
+                  className="w-full bg-orange-500 hover:bg-orange-600"
+                  disabled={selected.size === 0 || saving}
+                  onClick={saveSelected}
+                >
+                  {saving ? (
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.common.saving}</>
+                  ) : (
+                    <><Check className="mr-2 h-4 w-4" /> {selected.size} {t.photo.saveSelected}</>
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>

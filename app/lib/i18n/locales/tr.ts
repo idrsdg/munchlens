@@ -453,6 +453,7 @@ export const tr = {
     saveSelected: "Yemeği Kaydet",
     saveFailed: "Kaydetme başarısız",
     addedPhoto: "Fotoğraftan eklendi",
+    macroRing: "Makro halkası",
   },
 
   food: {
@@ -501,6 +502,8 @@ export const tr = {
     aiStepAnalyzing: "AI analiz ediyor...",
     aiStepReady: "Sonuçlar hazır!",
     aiDetectedFood: "Yulaf Kasesi Tespit Edildi",
+    aiReplay: "Tekrar oynat",
+    aiFoods: ["Avokado", "Nohut", "Tatlı patates", "Çeri domates"],
     howBadge: "Nasıl Çalışır?",
     howTitle: "3 adımda sağlıklı yaşam",
     howSubtitle: "Kurulum yok, kılavuz yok. Hemen başla ve farkı hisset.",

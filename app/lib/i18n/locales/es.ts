@@ -455,6 +455,7 @@ export const es: Translations = {
     saveSelected: "Guardar selección",
     saveFailed: "Error al guardar",
     addedPhoto: "Añadido desde foto",
+    macroRing: "Anillo de macros",
   },
 
   food: {
@@ -503,6 +504,8 @@ export const es: Translations = {
     aiStepAnalyzing: "IA analizando...",
     aiStepReady: "¡Resultados listos!",
     aiDetectedFood: "Tazón de avena detectado",
+    aiReplay: "Repetir",
+    aiFoods: ["Aguacate", "Garbanzos", "Batata", "Tomates cherry"],
     howBadge: "¿Cómo funciona?",
     howTitle: "Vida saludable en 3 pasos",
     howSubtitle: "Sin configuración, sin manual. Empieza ahora y siente la diferencia.",
