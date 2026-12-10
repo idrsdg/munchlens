@@ -12,6 +12,9 @@ import BarkodScanner from "@/components/barkod-scanner/barkod-scanner";
 import { Camera, Search, Barcode, Plus, Droplets, Flame, CalendarDays, ChevronDown, ChevronUp } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
 import PageHeroBanner from "@/components/page-hero-banner";
+import ExpandTiles from "@/components/motion/expand-tiles";
+import PressButton from "@/components/motion/press-button";
+import { MACRO_COLORS } from "@/components/motion/meal-scan";
 
 interface Props {
   user: any;
@@ -143,20 +146,20 @@ export default function DashboardClient({ user, logs, totals, totalWaterMl, toda
             </div>
             <div className="flex gap-1">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className={`w-4 h-6 rounded-sm transition-colors ${i < Math.floor(waterMl / (waterGoal / 8)) ? "bg-blue-400" : "bg-gray-200"}`} />
+                <div key={i} className={`w-4 h-6 rounded-sm transition-colors duration-300 ${i < Math.floor(waterMl / (waterGoal / 8)) ? "bg-blue-400" : "bg-gray-200 dark:bg-muted"}`} />
               ))}
             </div>
           </div>
           <div className="flex gap-1.5">
-            <button type="button" disabled={waterLoading || waterMl === 0} onClick={() => addWater(-250)}
-              className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-500 hover:bg-red-100 transition-colors disabled:opacity-40">
+            <PressButton disabled={waterLoading || waterMl === 0} onClick={() => addWater(-250)}
+              className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-500 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 transition-colors disabled:opacity-40">
               −250{t.common.ml}
-            </button>
+            </PressButton>
             {[250, 500].map((ml) => (
-              <button key={ml} type="button" disabled={waterLoading} onClick={() => addWater(ml)}
-                className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors disabled:opacity-50">
+              <PressButton key={ml} disabled={waterLoading} onClick={() => addWater(ml)}
+                className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 transition-colors disabled:opacity-50">
                 +{ml}{t.common.ml}
-              </button>
+              </PressButton>
             ))}
           </div>
         </CardContent>
@@ -164,17 +167,17 @@ export default function DashboardClient({ user, logs, totals, totalWaterMl, toda
 
       {/* Yemek Ekle Butonları */}
       <div className="grid grid-cols-3 gap-3">
-        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-orange-300 hover:bg-orange-50 dark:hover:bg-orange-950/30 group transition-all"
+        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-orange-300 hover:bg-orange-50 dark:hover:bg-orange-950/30 group transition-colors"
           onClick={() => setShowPhotoUpload(true)}>
           <Camera className="h-6 w-6 text-orange-500 group-hover:scale-110 transition-transform" />
           <span className="text-xs font-medium">{t.dashboard.photo}</span>
         </Button>
-        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/30 group transition-all"
+        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/30 group transition-colors"
           onClick={() => setShowSearch(true)}>
           <Search className="h-6 w-6 text-blue-500 group-hover:scale-110 transition-transform" />
           <span className="text-xs font-medium">{t.dashboard.search}</span>
         </Button>
-        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-green-300 hover:bg-green-50 dark:hover:bg-green-950/30 group transition-all"
+        <Button variant="outline" className="flex-col h-20 gap-2 rounded-2xl border-border hover:border-green-300 hover:bg-green-50 dark:hover:bg-green-950/30 group transition-colors"
           onClick={() => setShowBarcode(true)}>
           <Barcode className="h-6 w-6 text-green-500 group-hover:scale-110 transition-transform" />
           <span className="text-xs font-medium">{t.dashboard.barcode}</span>
@@ -278,44 +281,56 @@ export default function DashboardClient({ user, logs, totals, totalWaterMl, toda
             <CardTitle className="text-sm font-semibold">{t.dashboard.recentFoods}</CardTitle>
           </CardHeader>
           <CardContent className="pt-0 px-4 pb-3">
-            <div className="grid grid-cols-2 gap-2">
-              {recentFoods.map((food: any) => (
-                <button
-                  key={food.foodName}
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await fetch("/api/log", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          date: today,
-                          mealType: selectedMeal,
-                          foodName: food.foodName,
-                          calories: food.calories,
-                          proteinG: food.proteinG,
-                          carbG: food.carbG,
-                          fatG: food.fatG,
-                          portionDescription: food.portionDescription,
-                          source: "manual",
-                        }),
-                      });
-                      window.location.reload();
-                    } catch {}
-                  }}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 hover:bg-primary/10 hover:border-primary/30 border border-border transition-all text-left group"
-                >
-                  <div className="w-8 h-8 bg-orange-100 dark:bg-orange-950 rounded-lg flex items-center justify-center shrink-0">
-                    <span className="text-sm">🍽️</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium truncate group-hover:text-primary">{food.foodName}</p>
-                    <p className="text-[10px] text-muted-foreground">{Math.round(food.calories)} {t.common.kcal}</p>
-                  </div>
-                  <Plus className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
-                </button>
-              ))}
-            </div>
+            {/* Karo yerinde açılır: porsiyon + makrolar + öğüne ekle (komşular yerinden oynamaz). */}
+            <ExpandTiles
+              label={t.dashboard.recentFoods}
+              items={recentFoods.map((food: any) => ({
+                id: food.foodName,
+                title: food.foodName,
+                meta: `${Math.round(food.calories)} ${t.common.kcal}`,
+                icon: <span className="text-sm">🍽️</span>,
+                rows: [
+                  <div key="m" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {food.portionDescription && <span className="font-medium text-foreground">{food.portionDescription}</span>}
+                    {([["protein", t.dashboard.protein, food.proteinG], ["carbs", t.dashboard.carbs, food.carbG], ["fat", t.dashboard.fat, food.fatG]] as const).map(([k, label, g]) => (
+                      <span key={k} className="inline-flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ background: MACRO_COLORS[k] }} />
+                        {label} <b className="font-semibold text-foreground tabular-nums">{Math.round(g || 0)}g</b>
+                      </span>
+                    ))}
+                  </div>,
+                  <div key="a" className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-muted-foreground">{MEAL_LABELS[selectedMeal]}</span>
+                    <Button
+                      size="sm"
+                      className="h-8 rounded-lg gap-1"
+                      onClick={async () => {
+                        try {
+                          await fetch("/api/log", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              date: today,
+                              mealType: selectedMeal,
+                              foodName: food.foodName,
+                              calories: food.calories,
+                              proteinG: food.proteinG,
+                              carbG: food.carbG,
+                              fatG: food.fatG,
+                              portionDescription: food.portionDescription,
+                              source: "manual",
+                            }),
+                          });
+                          window.location.reload();
+                        } catch {}
+                      }}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> {t.common.add}
+                    </Button>
+                  </div>,
+                ],
+              }))}
+            />
           </CardContent>
         </Card>
       )}

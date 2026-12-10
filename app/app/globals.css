@@ -139,7 +139,7 @@ body {
 .ml-sheet[data-side="left"] { --ml-from: translate3d(-100%, 0, 0); }
 
 /* Satır girişi (karo halkaya varınca satırı belirir; plan günleri): 10 px yükselerek. */
-.ml-rise { opacity: 0; }
+.ml-rise:not([data-in]) { opacity: 0; }
 .ml-rise[data-in] { animation: ml-rise var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 200ms ease-out both; }
 
 /* Bildirimler: buzlu cam + yay. */
@@ -166,6 +166,18 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .ml-overlay, .ml-dialog, .ml-sheet, .ml-rise[data-in] { animation: none !important; }
-  .ml-rise[data-in] { opacity: 1; }
   .toaster [data-sonner-toast] { transition-duration: 0ms !important; }
+}
+
+/* Kaydırınca gelen bölümler (Reveal): sunucu HTML'i görünür; yalnız bekletilenler gizli başlar. */
+.ml-reveal[data-pending]:not([data-in]) { opacity: 0; }
+.ml-reveal[data-in] { animation: ml-rise var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 260ms ease-out both; }
+/* Üzerine gelince hafif kalkış (yay eğrisiyle; dokunmatikte yok). */
+@media (hover: hover) {
+  .ml-lift { transition: translate var(--spring-ui-ms) var(--spring-ui), box-shadow 200ms ease; }
+  .ml-lift:hover { translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-reveal[data-in] { animation: none !important; }
+  .ml-lift { transition: none !important; }
 }

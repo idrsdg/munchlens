@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
+import { SlidingPill } from "@/components/motion/sliding-pill";
 
-export default function SideNav({ isPro = false }: { isPro?: boolean }) {
+export default function SideNav({ isPro = false, activeHref }: { isPro?: boolean; activeHref?: string }) {
   const pathname = usePathname();
   const t = useT();
 
@@ -36,17 +37,21 @@ export default function SideNav({ isPro = false }: { isPro?: boolean }) {
       </div>
 
       {/* Nav items */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      {/* Seçili satırın zemini tek bir gösterge: sayfa değişince yeni satıra yayla kayar (ortak öğe). */}
+      <nav className="group/pill relative flex-1 px-3 py-4 space-y-1">
+        <SlidingPill activeKey={activeHref ?? NAV_ITEMS.find(({ href }) => pathname.startsWith(href))?.href} className="rounded-xl bg-primary shadow-sm" />
         {NAV_ITEMS.map(({ href, icon: Icon, label }) => {
-          const active = pathname.startsWith(href);
+          const active = activeHref ? activeHref === href : pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
+              data-pill-key={href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                "relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200",
                 active
-                  ? "bg-primary text-white shadow-sm"
+                  ? "bg-primary text-white shadow-sm group-data-[pill-ready]/pill:bg-transparent group-data-[pill-ready]/pill:shadow-none"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >

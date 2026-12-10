@@ -125,5 +125,6 @@ export default function Preview({ sayfa }: { sayfa: string }) {
   useFetchMock();
   const page = PAGES[sayfa];
   if (!page) return <p className="p-8 text-sm">Bilinmeyen önizleme: {sayfa}</p>;
-  return page.shell ? <AppShell isPro={false}>{page.render()}</AppShell> : <>{page.render()}</>;
+  const nav: Record<string, string> = { dashboard: "/dashboard", tarama: "/dashboard", fotograf: "/dashboard", plan: "/plan", tarifler: "/tarifler", "tarif-detay": "/tarifler", analizler: "/analizler", takip: "/takip", alisveris: "/alisveris", profil: "/profil" };
+  return page.shell ? <AppShell isPro={false} activeHref={nav[sayfa]}>{page.render()}</AppShell> : <>{page.render()}</>;
 }
