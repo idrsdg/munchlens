@@ -181,3 +181,17 @@ body {
   .ml-reveal[data-in] { animation: none !important; }
   .ml-lift { transition: none !important; }
 }
+
+/* İşaret kutusu işaretlenince yayla "pop"; anahtar topuzu yayla kayar (CSS geçişi yarıda dönebilir). */
+.ml-check[data-on] { animation: ml-pop var(--spring-ui-ms) var(--spring-ui) both; }
+@keyframes ml-pop { from { scale: 0.6; } }
+.ml-knob { transition: translate var(--spring-ui-ms) var(--spring-ui); }
+@media (prefers-reduced-motion: reduce) {
+  .ml-check[data-on] { animation: none !important; }
+  .ml-knob { transition: none !important; }
+}
+
+/* Açılır menü (dil seçici): köşesinden yayla açılır. */
+.ml-menu { transform-origin: top right; animation: ml-pop-in var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 140ms ease-out both; }
+.ml-menu-up { transform-origin: bottom right; }
+@media (prefers-reduced-motion: reduce) { .ml-menu { animation: none !important; } }

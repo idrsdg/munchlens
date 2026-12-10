@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { type Locale } from "@/lib/i18n";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PressButton from "@/components/motion/press-button";
 
 interface Props {
   compact?: boolean;
@@ -30,8 +31,10 @@ export default function LanguageSwitcher({ compact = false, dropUp = false }: Pr
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
+      <PressButton
+        amount={0.6}
+        aria-expanded={open}
+        aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent",
@@ -42,10 +45,10 @@ export default function LanguageSwitcher({ compact = false, dropUp = false }: Pr
         {!compact && <span>{current.nativeName}</span>}
         {compact && <span className="uppercase">{locale}</span>}
         <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", open && "rotate-180")} />
-      </button>
+      </PressButton>
 
       {open && (
-        <div className={`absolute right-0 z-50 min-w-[130px] rounded-xl border border-border bg-popover shadow-lg overflow-hidden ${dropUp ? "bottom-full mb-1" : "top-full mt-1"}`}>
+        <div className={`ml-menu absolute right-0 z-50 min-w-[130px] rounded-xl border border-border bg-popover shadow-lg overflow-hidden ${dropUp ? "ml-menu-up bottom-full mb-1" : "top-full mt-1"}`}>
           {(Object.entries(locales) as [Locale, typeof locales[Locale]][]).map(([key, info]) => (
             <button
               key={key}

@@ -3,13 +3,13 @@
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PressButton from "@/components/motion/press-button";
 
 export default function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
 
   return (
-    <button
-      type="button"
+    <PressButton
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       className={cn(
         "p-2 rounded-xl transition-colors",
@@ -20,6 +20,6 @@ export default function ThemeToggle({ className }: { className?: string }) {
     >
       <Sun className="h-5 w-5 dark:hidden" />
       <Moon className="h-5 w-5 hidden dark:block" />
-    </button>
+    </PressButton>
   );
 }

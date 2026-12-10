@@ -6,6 +6,7 @@
  * bu yol 404 verir (page.tsx) ve proxy yalnız geliştirmede açar (auth.config.ts).
  */
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import AppShell from "@/components/app-shell";
 import DashboardClient from "@/app/(app)/dashboard/dashboard-client";
 import PlanPage from "@/app/(app)/plan/page";
@@ -123,6 +124,8 @@ const PAGES: Record<string, { shell: boolean; render: () => React.ReactNode }> =
 
 export default function Preview({ sayfa }: { sayfa: string }) {
   useFetchMock();
+  // Ekran görüntüsü betiği bildirimi tetikleyebilsin diye (yalnız önizleme).
+  useEffect(() => { (window as typeof window & { __mlToast?: typeof toast }).__mlToast = toast; }, []);
   const page = PAGES[sayfa];
   if (!page) return <p className="p-8 text-sm">Bilinmeyen önizleme: {sayfa}</p>;
   const nav: Record<string, string> = { dashboard: "/dashboard", tarama: "/dashboard", fotograf: "/dashboard", plan: "/plan", tarifler: "/tarifler", "tarif-detay": "/tarifler", analizler: "/analizler", takip: "/takip", alisveris: "/alisveris", profil: "/profil" };
