@@ -83,3 +83,89 @@ body {
 * {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
+
+/* ── Hareket dili (motion kit) ──────────────────────────────────────────────────────
+   Yaylar lib/motion/spring.ts'ten gelir. Tarayıcının yönettiği giriş/çıkışlarda (Radix diyalog/çekmece,
+   sonner bildirimi, satır girişi) aynı yayın CSS linear() eğrisi kullanılır. Değerler springEasing() çıktısıdır;
+   tests/motion.test.ts burada yazanla üretileni karşılaştırır (UI 170/18, büyük nesne 90/14). */
+:root {
+  --spring-ui: linear(0, 0 0%, 0.012 1.1%, 0.034 2.2%, 0.063 3.4%, 0.141 5.6%, 0.187 6.7%, 0.285 9%, 0.387 11.2%, 0.488 13.5%, 0.627 16.9%, 0.709 19.1%, 0.781 21.3%, 0.87 24.7%, 0.936 28.1%, 0.982 31.5%, 1.012 34.8%, 1.03 38.2%, 1.038 41.6%, 1.039 46.1%, 1.035 49.4%, 1.028 53.9%, 1.022 57.3%, 1.014 61.8%, 1.008 66.3%, 1.004 70.8%, 1.001 75.3%, 0.999 79.8%, 0.999 85.4%, 0.998 89.9%, 0.999 94.4%, 1);
+  --spring-ui-ms: 742ms;
+  --spring-soft: linear(0, 0 0%, 0.006 0.9%, 0.034 2.8%, 0.055 3.7%, 0.106 5.6%, 0.167 7.4%, 0.234 9.3%, 0.305 11.1%, 0.411 13.9%, 0.514 16.7%, 0.609 19.4%, 0.694 22.2%, 0.768 25%, 0.83 27.8%, 0.896 31.5%, 0.935 34.3%, 0.972 38%, 0.998 41.7%, 1.013 45.4%, 1.023 50%, 1.025 53.7%, 1.024 57.4%, 1.021 62%, 1.017 66.7%, 1.013 71.3%, 1.009 75.9%, 1.005 80.6%, 1.003 85.2%, 1.001 89.8%, 1 94.4%, 1);
+  --spring-soft-ms: 900ms;
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Açık buzlu cam: sıcak beyaz, ince kenar ışığı, yumuşak temas gölgesi. */
+  --glass-bg: color-mix(in srgb, #fffdf9 64%, transparent);
+  --glass-rim: rgb(255 255 255 / 70%);
+  --glass-edge: rgb(120 90 60 / 12%);
+  --glass-shadow: 0 1px 2px rgb(60 40 20 / 8%), 0 14px 32px -16px rgb(60 40 20 / 32%);
+}
+.dark {
+  --glass-bg: color-mix(in srgb, #2a2522 62%, transparent);
+  --glass-rim: rgb(255 255 255 / 12%);
+  --glass-edge: rgb(255 255 255 / 8%);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 36px -16px rgb(0 0 0 / 70%);
+}
+
+/* Buzlu cam: arkasındaki fotoğrafı/sayfayı gerçekten bulandırır. */
+.ml-glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow);
+}
+
+/* Diyalog / çekmece: arka plan hafif buzlu; içerik yayla girer, kısa ve sade çıkar. */
+.ml-overlay { background: rgb(28 25 23 / 34%); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.ml-overlay[data-state="open"] { animation: ml-fade-in 220ms ease-out both; }
+.ml-overlay[data-state="closed"] { animation: ml-fade-out 180ms var(--ease-exit) both; }
+.dark .ml-overlay { background: rgb(0 0 0 / 55%); }
+
+.ml-dialog[data-state="open"] { animation: ml-pop-in var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 160ms ease-out both; }
+.ml-dialog[data-state="closed"] { animation: ml-pop-out 160ms var(--ease-exit) both; }
+
+/* Çekmece taşarken (yay) kenarda boşluk görünmesin: aynı zeminle uzatılır. */
+.ml-sheet::after { content: ""; position: absolute; background: inherit; pointer-events: none; }
+.ml-sheet[data-side="bottom"]::after { left: 0; right: 0; top: 100%; height: 80px; }
+.ml-sheet[data-side="top"]::after { left: 0; right: 0; bottom: 100%; height: 80px; }
+.ml-sheet[data-side="right"]::after { top: 0; bottom: 0; left: 100%; width: 80px; }
+.ml-sheet[data-side="left"]::after { top: 0; bottom: 0; right: 100%; width: 80px; }
+.ml-sheet[data-state="open"] { animation: ml-sheet-in var(--spring-soft-ms) var(--spring-soft) both; }
+.ml-sheet[data-state="closed"] { animation: ml-sheet-out 220ms var(--ease-exit) both; }
+.ml-sheet[data-side="bottom"] { --ml-from: translate3d(0, 100%, 0); }
+.ml-sheet[data-side="top"] { --ml-from: translate3d(0, -100%, 0); }
+.ml-sheet[data-side="right"] { --ml-from: translate3d(100%, 0, 0); }
+.ml-sheet[data-side="left"] { --ml-from: translate3d(-100%, 0, 0); }
+
+/* Satır girişi (karo halkaya varınca satırı belirir; plan günleri): 10 px yükselerek. */
+.ml-rise { opacity: 0; }
+.ml-rise[data-in] { animation: ml-rise var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 200ms ease-out both; }
+
+/* Bildirimler: buzlu cam + yay. */
+.toaster [data-sonner-toast] {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition-timing-function: var(--spring-ui), ease, var(--spring-ui), ease;
+  transition-duration: 520ms, 300ms, 400ms, 200ms;
+}
+.toaster [data-sonner-toast]:not([data-rich-colors="true"]), .toaster [data-sonner-toast][data-type="default"] { background: var(--glass-bg) !important; box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow) !important; }
+.toaster [data-sonner-toast][data-rich-colors="true"] { box-shadow: inset 0 1px 0 var(--glass-rim), var(--glass-shadow); }
+.toaster [data-sonner-toast][data-rich-colors="true"][data-type="success"] { background: color-mix(in srgb, var(--success-bg) 82%, transparent); }
+.toaster [data-sonner-toast][data-rich-colors="true"][data-type="error"] { background: color-mix(in srgb, var(--error-bg) 82%, transparent); }
+.toaster [data-sonner-toast][data-rich-colors="true"][data-type="info"] { background: color-mix(in srgb, var(--info-bg) 82%, transparent); }
+.toaster [data-sonner-toast][data-rich-colors="true"][data-type="warning"] { background: color-mix(in srgb, var(--warning-bg) 82%, transparent); }
+
+@keyframes ml-fade-in { from { opacity: 0; } }
+@keyframes ml-fade-out { to { opacity: 0; } }
+@keyframes ml-pop-in { from { transform: scale(0.94) translateY(8px); } }
+@keyframes ml-pop-out { to { opacity: 0; transform: scale(0.97) translateY(4px); } }
+@keyframes ml-sheet-in { from { transform: var(--ml-from); } }
+@keyframes ml-sheet-out { to { transform: var(--ml-from); } }
+@keyframes ml-rise { from { transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-overlay, .ml-dialog, .ml-sheet, .ml-rise[data-in] { animation: none !important; }
+  .ml-rise[data-in] { opacity: 1; }
+  .toaster [data-sonner-toast] { transition-duration: 0ms !important; }
+}
