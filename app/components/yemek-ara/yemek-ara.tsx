@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +28,7 @@ interface Props {
 }
 
 export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) {
+  const [sheetOpen, closeSheet] = useSheetClose(onClose);
   const t = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<FoodResult[]>([]);
@@ -88,7 +89,7 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
   }
 
   return (
-    <Sheet open onOpenChange={onClose}>
+    <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
       <SheetContent side="bottom" className="h-[85vh] flex flex-col">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
