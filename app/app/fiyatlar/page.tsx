@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/context";
 import PageHeroBanner from "@/components/page-hero-banner";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import SpringNumber from "@/components/motion/spring-number";
+import PressButton from "@/components/motion/press-button";
 
 function getIcon(feature: string) {
   const lower = feature.toLowerCase();
@@ -80,16 +83,20 @@ export default function FiyatlarPage() {
 
         {/* Billing toggle */}
         <div className="flex justify-center">
-          <div className="flex rounded-2xl border border-border bg-muted/30 p-1">
+          {/* Seçili dönemin zemini tek düğüm: dönem değişince yayla kayar. */}
+          <div role="radiogroup" className="group/pill relative flex rounded-2xl border border-border bg-muted/30 p-1">
+            <SlidingPill activeKey={billingPeriod} className="rounded-xl bg-card shadow-sm" />
             {(["monthly", "yearly"] as const).map((period) => (
-              <button
+              <PressButton
                 key={period}
-                type="button"
+                role="radio"
+                aria-checked={billingPeriod === period}
+                data-pill-key={period}
                 onClick={() => setBillingPeriod(period)}
                 className={cn(
-                  "px-5 py-2 rounded-xl text-sm font-medium transition-all",
+                  "relative px-5 py-2 rounded-xl text-sm font-medium transition-colors duration-200",
                   billingPeriod === period
-                    ? "bg-card shadow-sm text-foreground"
+                    ? "bg-card shadow-sm text-foreground group-data-[pill-ready]/pill:bg-transparent group-data-[pill-ready]/pill:shadow-none"
                     : "text-muted-foreground"
                 )}
               >
@@ -101,7 +108,7 @@ export default function FiyatlarPage() {
                     </span>
                   </span>
                 )}
-              </button>
+              </PressButton>
             ))}
           </div>
         </div>
@@ -152,7 +159,8 @@ export default function FiyatlarPage() {
                 <Crown className="h-4 w-4" /> Pro
               </p>
               <div className="flex items-end gap-1 mt-1">
-                <span className="text-4xl font-bold">${monthlyPrice}</span>
+                {/* Fiyat dönem değişince eski değerden yeniye yayla kayar (aynı düğüm). */}
+                <span className="text-4xl font-bold"><SpringNumber to={monthlyPrice} prefix="$" decimals={2} fromZero={false} /></span>
                 <span className="text-muted-foreground pb-1">{t.pricing.perMonth}</span>
               </div>
               {billingPeriod === "yearly" ? (

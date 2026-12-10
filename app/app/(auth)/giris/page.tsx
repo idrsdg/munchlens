@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link";
 import LanguageSwitcher from "@/components/language-switcher";
 import { useT } from "@/lib/i18n/context";
+import SpringHeight from "@/components/motion/spring-height";
 
 export default function GirisPage() {
   const t = useT();
@@ -76,7 +77,9 @@ export default function GirisPage() {
           <p className="text-muted-foreground text-sm mt-1">{t.auth.tagline}</p>
         </div>
 
+        {/* Giriş ↔ kayıt: kart yerinde büyür/küçülür (yay), yeni alanlar yükselerek gelir. */}
         <Card className="shadow-xl border-border">
+          <SpringHeight>
           <CardHeader>
             <CardTitle className="text-xl">{mode === "giris" ? t.auth.welcome : t.auth.welcomeNew}</CardTitle>
             <CardDescription>{mode === "giris" ? t.auth.subLogin : t.auth.subRegister}</CardDescription>
@@ -93,7 +96,7 @@ export default function GirisPage() {
             </Button>
 
             {mode === "kayit" && (
-              <p className="text-xs text-center text-muted-foreground bg-muted/50 rounded-xl px-4 py-2">
+              <p data-in className="ml-rise text-xs text-center text-muted-foreground bg-muted/50 rounded-xl px-4 py-2">
                 {t.auth.googleTip}
               </p>
             )}
@@ -107,7 +110,7 @@ export default function GirisPage() {
 
             <form onSubmit={handleSubmit} className="space-y-3">
               {mode === "kayit" && (
-                <div>
+                <div data-in className="ml-rise">
                   <Label htmlFor="name">{t.auth.name}</Label>
                   <Input id="name" type="text" placeholder={t.auth.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
@@ -120,7 +123,7 @@ export default function GirisPage() {
                 <Label htmlFor="password">{t.auth.password}</Label>
                 <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p data-in className="ml-rise text-sm text-red-500">{error}</p>}
               <Button type="submit" className="w-full bg-primary hover:bg-primary/90 h-11 rounded-xl" disabled={loading}>
                 {loading ? t.auth.loggingIn : mode === "giris" ? t.auth.login : t.auth.register}
               </Button>
@@ -150,6 +153,7 @@ export default function GirisPage() {
               {t.auth.termsAccept}
             </p>
           </CardContent>
+          </SpringHeight>
         </Card>
       </div>
     </div>
