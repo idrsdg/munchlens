@@ -66,7 +66,7 @@ export default function SideNav({ isPro = false, activeHref }: { isPro?: boolean
       {!isPro && (
         <div className="px-3 py-4 border-t border-border">
           <Link
-            href="/fiyatlar"
+            href="/ust-paket"
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950 transition-colors"
           >
             <Crown className="h-4 w-4" />

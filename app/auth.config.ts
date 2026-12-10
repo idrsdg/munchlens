@@ -17,6 +17,8 @@ export const authConfig: NextAuthConfig = {
         nextUrl.pathname.startsWith("/api/kayit") ||
         nextUrl.pathname.startsWith("/api/lemonsqueezy/webhook") ||
         nextUrl.pathname === "/" ||
+        nextUrl.pathname === "/ust-paket" ||
+        nextUrl.pathname === "/fiyatlar" ||
         // Geliştirme önizlemesi (örnek veriyle sayfalar): üretimde sayfa 404 verir.
         (process.env.NODE_ENV !== "production" && nextUrl.pathname.startsWith("/dev/"));
 

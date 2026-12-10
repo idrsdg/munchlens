@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Crown, Settings, LogOut, CreditCard, Pencil, Flame, Target, Zap, ArrowRight } from "lucide-react";
-import ProfilCheckoutButton from "./profil-checkout-button";
 import ProfilEditSheet from "./profil-edit-sheet";
 import ProfilReferral from "./profil-referral";
 import ProfilPushToggle from "./profil-push-toggle";
@@ -164,19 +163,15 @@ export default function ProfilClient({ user, sub, session, success, canceled }: 
                 <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
                   {t.profile.upgradeDesc}
                 </p>
-                <p className="text-xs text-orange-500 mt-1 font-medium">✨ 7 {t.profile.streak}</p>
               </div>
               <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-xl flex items-center justify-center">
                 <Crown className="h-6 w-6 text-orange-500" />
               </div>
             </div>
-            <div className="flex gap-3">
-              <ProfilCheckoutButton plan="monthly" label="$4.99/ay" />
-              <ProfilCheckoutButton plan="yearly" label="$29.99/yıl — %50 indirim" variant="outline" />
-            </div>
-            <Link href="/fiyatlar" className="block text-center text-xs text-orange-500 mt-3 hover:underline">
-              →
-            </Link>
+            {/* Fiyat gösterilmez: üst paket henüz yalnız "yakında" sayfası. */}
+            <Button asChild className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 text-white">
+              <Link href="/ust-paket">{t.profile.upgrade}</Link>
+            </Button>
           </CardContent>
         </Card>
       )}

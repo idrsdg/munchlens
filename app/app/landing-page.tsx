@@ -671,8 +671,7 @@ export default function LandingPage() {
             </Link>
             <div className="flex justify-center gap-6 mt-8 text-sm text-white/70">
               <span>✓ {t.landing.ctaTrustNoCard}</span>
-              <span>✓ {t.landing.ctaTrustCancel}</span>
-              <span>✓ {t.landing.ctaTrustTrial}</span>
+              <span>✓ {t.landing.trustSetup}</span>
             </div>
           </div>
         </Reveal>
@@ -691,7 +690,6 @@ export default function LandingPage() {
           <div className="flex gap-6 text-sm text-muted-foreground">
             <Link href="/gizlilik" className="hover:text-foreground">{t.landing.footerPrivacy}</Link>
             <Link href="/kosullar" className="hover:text-foreground">{t.landing.footerTerms}</Link>
-            <Link href="/fiyatlar" className="hover:text-foreground">{t.landing.footerPricing}</Link>
           </div>
         </div>
       </footer>
