@@ -194,7 +194,8 @@ export default function TakipPage() {
                   const prev2 = [...logs].reverse()[i + 1];
                   const d = prev2 ? log.weightKg - prev2.weightKg : null;
                   return (
-                    <div key={log.id} className="flex items-center justify-between px-4 py-3">
+                    // Satırlar sırayla yükselir; yeni kayıt eklenince yalnız o satır gelir (anahtar sabit).
+                    <div key={log.id} data-in className="ml-rise flex items-center justify-between px-4 py-3" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                       <div>
                         <p className="text-sm font-medium">
                           {new Date(log.date).toLocaleDateString(t.dateLocale as any, { weekday: "short", day: "numeric", month: "short" })}

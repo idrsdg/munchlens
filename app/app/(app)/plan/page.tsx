@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import PageHeroBanner from "@/components/page-hero-banner";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import PressButton from "@/components/motion/press-button";
 
 interface MealItem {
   name: string;
@@ -51,7 +53,8 @@ function MacroPill({ icon: Icon, value, unit, color }: { icon: any; value: numbe
   );
 }
 
-function MealCard({ type, meal, labels, macros }: {
+function MealCard({ type, meal, labels, macros, order = 0 }: {
+  order?: number;
   type: string;
   meal: MealItem;
   labels: Record<string, { label: string; emoji: string; bg: string }>;
@@ -59,7 +62,7 @@ function MealCard({ type, meal, labels, macros }: {
 }) {
   const cfg = labels[type];
   return (
-    <div className={cn("rounded-2xl bg-gradient-to-br border border-border p-4 space-y-2", cfg.bg)}>
+    <div data-in className={cn("ml-rise rounded-2xl bg-gradient-to-br border border-border p-4 space-y-2", cfg.bg)} style={{ animationDelay: `${order * 60}ms` }}>
       <div className="flex items-center gap-2">
         <span className="text-lg">{cfg.emoji}</span>
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{cfg.label}</p>
@@ -197,18 +200,20 @@ export default function PlanPage() {
             </div>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {/* Seçili günün çerçevesi tek düğüm: gün değişince yayla kayar (şeritle birlikte kayar). */}
+          <div className="group/pill relative flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <SlidingPill activeKey={selectedDay} className="rounded-2xl border-2 border-primary bg-primary/10" />
             {dayTabs.map((d, i) => (
-              <button key={i} type="button" onClick={() => setSelectedDay(i)}
+              <PressButton key={i} data-pill-key={i} aria-pressed={selectedDay === i} onClick={() => setSelectedDay(i)}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl border-2 transition-all shrink-0",
-                  selectedDay === i ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-accent",
+                  "relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl border-2 transition-colors duration-200 shrink-0",
+                  selectedDay === i ? "border-primary bg-primary/10 group-data-[pill-ready]/pill:border-transparent group-data-[pill-ready]/pill:bg-transparent" : "border-border bg-card hover:bg-accent",
                   d.isToday && selectedDay !== i && "border-dashed border-primary/50"
                 )}>
                 <span className={cn("text-xs font-semibold", selectedDay === i ? "text-primary" : "text-muted-foreground")}>{d.label}</span>
                 <span className={cn("text-lg font-black", selectedDay === i ? "text-primary" : "")}>{d.date}</span>
                 {d.isToday && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
-              </button>
+              </PressButton>
             ))}
           </div>
 
@@ -220,15 +225,16 @@ export default function PlanPage() {
                   <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">{t.plan.today}</Badge>
                 )}
               </div>
-              <div className="space-y-3">
+              {/* Gün değişince öğünler sırayla yükselerek gelir (key ile yeniden takılır). */}
+              <div key={selectedDay} className="space-y-3">
                 <div className="bg-gradient-to-r from-primary/10 to-orange-100 dark:to-orange-950/30 rounded-2xl px-4 py-3 flex items-center justify-between">
                   <p className="text-sm font-semibold">{t.plan.daily}</p>
                   <div className="flex items-center gap-1.5 text-primary font-black text-lg">
                     <Flame className="h-5 w-5" />{currentDay.totalCalories} kcal
                   </div>
                 </div>
-                {(["kahvalti", "ogle", "aksam", "ara_ogun"] as const).map((m) => (
-                  <MealCard key={m} type={m} meal={currentDay.meals[m]} labels={MEAL_LABELS} macros={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat }} />
+                {(["kahvalti", "ogle", "aksam", "ara_ogun"] as const).map((m, i) => (
+                  <MealCard key={m} order={i} type={m} meal={currentDay.meals[m]} labels={MEAL_LABELS} macros={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat }} />
                 ))}
               </div>
             </div>
@@ -254,7 +260,7 @@ export default function PlanPage() {
           <p className="text-sm text-muted-foreground">{t.plan.generatingMessage}</p>
           <div className="flex gap-1.5 mt-2">
             {["🥗", "🍳", "🍲", "🍎"].map((e, i) => (
-              <span key={i} className="text-2xl animate-bounce" style={{ animationDelay: `${i * 150}ms` }}>{e}</span>
+              <span key={i} className="text-2xl">{e}</span>
             ))}
           </div>
         </div>

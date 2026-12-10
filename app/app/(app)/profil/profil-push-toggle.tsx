@@ -88,6 +88,8 @@ export default function ProfilPushToggle() {
       <CardContent className="py-1">
         <button
           type="button"
+          role="switch"
+          aria-checked={subscribed}
           onClick={toggle}
           disabled={loading}
           className="flex items-center justify-between w-full py-3.5 text-sm"
@@ -106,7 +108,7 @@ export default function ProfilPushToggle() {
             } relative`}
           >
             <div
-              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+              className={`ml-knob absolute top-0.5 h-4 w-4 rounded-full bg-white shadow ${
                 subscribed ? "translate-x-5" : "translate-x-0.5"
               }`}
             />

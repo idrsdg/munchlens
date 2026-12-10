@@ -11,6 +11,8 @@ import { Flame, TrendingUp, Award, Utensils, Loader2, BarChart2, Download } from
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import PageHeroBanner from "@/components/page-hero-banner";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import PressButton from "@/components/motion/press-button";
 
 interface DailySummary {
   date: string;
@@ -112,19 +114,23 @@ export default function AnalizlerPage() {
           <Download className="h-3.5 w-3.5" />
           CSV İndir
         </a>
-        <div className="flex rounded-xl border overflow-hidden">
+        <div role="radiogroup" className="group/pill relative flex rounded-xl border overflow-hidden">
+          <SlidingPill activeKey={period} className="bg-orange-500" />
           {PERIOD_OPTIONS.map((p) => (
-            <button
+            <PressButton
               key={p.value}
-              type="button"
+              role="radio"
+              aria-checked={period === p.value}
+              data-pill-key={p.value}
+              amount={0.6}
               onClick={() => setPeriod(p.value)}
               className={cn(
-                "px-3 py-1.5 text-xs font-medium transition-colors",
-                period === p.value ? "bg-orange-500 text-white" : "text-gray-500"
+                "relative px-3 py-1.5 text-xs font-medium transition-colors duration-200",
+                period === p.value ? "bg-orange-500 text-white group-data-[pill-ready]/pill:bg-transparent" : "text-muted-foreground"
               )}
             >
               {p.label}
-            </button>
+            </PressButton>
           ))}
         </div>
       </div>

@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import PageHeroBanner from "@/components/page-hero-banner";
+import { Progress } from "@/components/ui/progress";
+import PressButton from "@/components/motion/press-button";
 
 interface ShoppingItem { name: string; category: string; checked: boolean; quantity?: string; }
 interface ShoppingList { id: string; title: string; items: ShoppingItem[]; createdAt: string; }
@@ -158,9 +160,8 @@ export default function AlisverisPage() {
               <p className="text-sm font-semibold">{t.shopping.progress}</p>
               <span className="text-sm text-muted-foreground">{checked} / {total} {t.shopping.completed}</span>
             </div>
-            <div className="h-3 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
-            </div>
+            {/* Çubuk yayla dolar (işaretledikçe o anki hızla). */}
+            <Progress value={pct} className="h-3 bg-muted [&>*]:rounded-full [&>*]:bg-gradient-to-r [&>*]:from-emerald-400 [&>*]:to-teal-500" />
             <div className="flex justify-between items-center pt-1">
               <Badge variant="outline" className="text-xs">%{pct} {t.shopping.completed}</Badge>
               {checked > 0 && (
@@ -204,16 +205,16 @@ export default function AlisverisPage() {
                 </div>
                 <div className="divide-y divide-border">
                   {entries.map(({ item, index }) => (
-                    <button key={index} type="button" onClick={() => toggleItem(index)}
-                      className={cn("w-full flex items-center gap-3 px-4 py-3 text-left transition-colors",
+                    <PressButton key={index} amount={0.35} aria-pressed={item.checked} onClick={() => toggleItem(index)}
+                      className={cn("w-full flex items-center gap-3 px-4 py-3 text-left transition-[background-color,opacity] duration-200",
                         item.checked ? "opacity-50 bg-muted/20" : "hover:bg-accent")}>
-                      <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all",
+                      <div data-on={item.checked || undefined} className={cn("ml-check w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors duration-200",
                         item.checked ? "bg-emerald-500 border-emerald-500" : "border-border")}>
                         {item.checked && <Check className="h-3 w-3 text-white" />}
                       </div>
                       <span className={cn("text-sm font-medium flex-1", item.checked && "line-through text-muted-foreground")}>{item.name}</span>
                       {item.quantity && <span className="text-xs text-muted-foreground shrink-0">{item.quantity}</span>}
-                    </button>
+                    </PressButton>
                   ))}
                 </div>
               </div>

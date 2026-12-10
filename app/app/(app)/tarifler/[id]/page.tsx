@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/context";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import PressButton from "@/components/motion/press-button";
 
 interface RecipeDetail {
   id: number;
@@ -152,22 +154,23 @@ export default function TarifDetayPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
 
         {/* Back button */}
-        <button
-          type="button"
+        <PressButton
           onClick={() => router.back()}
+          aria-label={t.common.back}
           className="absolute top-4 left-4 w-9 h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
-        </button>
+        </PressButton>
 
         {/* Save button */}
-        <button
-          type="button"
+        <PressButton
           onClick={handleSave}
+          aria-pressed={saved}
+          aria-label={t.common.save}
           className="absolute top-4 right-4 w-9 h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors"
         >
           <Heart className={saved ? "h-5 w-5 fill-red-400 text-red-400" : "h-5 w-5"} />
-        </button>
+        </PressButton>
 
         {/* Title on image */}
         <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -220,20 +223,23 @@ export default function TarifDetayPage() {
         {/* Add to meal */}
         <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
           <p className="text-sm font-semibold">{t.recipes.whichMeal}</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div role="radiogroup" className="group/pill relative grid grid-cols-4 gap-2">
+            <SlidingPill activeKey={selectedMeal} className="rounded-xl bg-primary" />
             {MEAL_OPTIONS.map((m) => (
-              <button
+              <PressButton
                 key={m.value}
-                type="button"
+                role="radio"
+                aria-checked={selectedMeal === m.value}
+                data-pill-key={m.value}
                 onClick={() => setSelectedMeal(m.value)}
-                className={`py-2 px-1 rounded-xl text-xs font-medium text-center transition-all border ${
+                className={`relative py-2 px-1 rounded-xl text-xs font-medium text-center transition-colors duration-200 border ${
                   selectedMeal === m.value
-                    ? "bg-primary text-white border-primary"
+                    ? "bg-primary text-white border-primary group-data-[pill-ready]/pill:bg-transparent"
                     : "border-border text-muted-foreground hover:border-primary/50"
                 }`}
               >
                 {m.label}
-              </button>
+              </PressButton>
             ))}
           </div>
           <Button

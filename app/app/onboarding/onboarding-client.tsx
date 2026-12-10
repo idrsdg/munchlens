@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ChevronRight, ChevronLeft, Check, Zap } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
+import PressButton from "@/components/motion/press-button";
+import { Progress } from "@/components/ui/progress";
 
 // --- Types ---
 type GoalType = "ver" | "kor" | "al";
@@ -100,13 +102,13 @@ function StepGoal({ value, onChange }: { value: GoalType | null; onChange: (v: G
       {goals.map((g) => {
         const selected = value === g.key;
         return (
-          <button
+          <PressButton
             key={g.key}
             type="button"
             onClick={() => onChange(g.key)}
             className={cn(
-              "w-full text-left rounded-2xl overflow-hidden transition-all duration-300",
-              selected ? `shadow-lg ${g.glow} scale-[1.02]` : "hover:scale-[1.01]"
+              "w-full text-left rounded-2xl overflow-hidden transition-[box-shadow,background-color,border-color,color] duration-300",
+              selected ? `shadow-lg ${g.glow} ring-2 ring-primary/40` : "hover:shadow-md"
             )}
           >
             <div className={cn(
@@ -132,7 +134,7 @@ function StepGoal({ value, onChange }: { value: GoalType | null; onChange: (v: G
               <Zap className="h-3 w-3 text-amber-500 shrink-0" />
               <p className="text-xs text-muted-foreground">{g.fact}</p>
             </div>
-          </button>
+          </PressButton>
         );
       })}
     </div>
@@ -162,13 +164,13 @@ function StepPersonal({ data, onChange }: { data: FormData; onChange: (k: keyof 
           ].map((g) => {
             const selected = data.gender === g.key;
             return (
-              <button
+              <PressButton
                 key={g.key}
                 type="button"
                 onClick={() => onChange("gender", g.key)}
                 className={cn(
-                  "rounded-2xl overflow-hidden transition-all duration-300",
-                  selected ? "scale-[1.03] shadow-lg" : "hover:scale-[1.01]"
+                  "rounded-2xl overflow-hidden transition-[box-shadow,background-color,border-color,color] duration-300",
+                  selected ? "shadow-lg ring-2 ring-primary/40" : "hover:shadow-md"
                 )}
               >
                 <div className={cn(
@@ -178,7 +180,7 @@ function StepPersonal({ data, onChange }: { data: FormData; onChange: (k: keyof 
                   <span className="text-4xl">{g.emoji}</span>
                   <span className={cn("font-semibold", !selected && "text-foreground")}>{g.label}</span>
                 </div>
-              </button>
+              </PressButton>
             );
           })}
         </div>
@@ -246,12 +248,12 @@ function StepTarget({ data, onChange }: { data: FormData; onChange: (k: keyof Fo
           {activities.map((a) => {
             const selected = data.activityLevel === a.key;
             return (
-              <button
+              <PressButton
                 key={a.key}
                 type="button"
                 onClick={() => onChange("activityLevel", a.key)}
                 className={cn(
-                  "w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-all duration-200",
+                  "w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition-[box-shadow,background-color,border-color,color] duration-200",
                   selected
                     ? "border-primary bg-primary/10 shadow-sm"
                     : "border-border bg-card hover:bg-accent"
@@ -266,7 +268,7 @@ function StepTarget({ data, onChange }: { data: FormData; onChange: (k: keyof Fo
                   {a.kcal}
                 </span>
                 {selected && <Check className="h-4 w-4 text-primary shrink-0" />}
-              </button>
+              </PressButton>
             );
           })}
         </div>
@@ -317,12 +319,12 @@ function StepDiet({ data, onChange }: { data: FormData; onChange: (k: keyof Form
           {diets.map((d) => {
             const selected = data.dietType === d.key;
             return (
-              <button
+              <PressButton
                 key={d.key}
                 type="button"
                 onClick={() => onChange("dietType", d.key)}
                 className={cn(
-                  "flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left transition-all duration-200",
+                  "flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left transition-[box-shadow,background-color,border-color,color] duration-200",
                   selected
                     ? "border-primary bg-primary/10 shadow-sm"
                     : "border-border bg-card hover:bg-accent"
@@ -333,7 +335,7 @@ function StepDiet({ data, onChange }: { data: FormData; onChange: (k: keyof Form
                   <p className={cn("text-sm font-semibold truncate", selected && "text-primary")}>{d.label}</p>
                   <p className="text-xs text-muted-foreground truncate">{d.desc}</p>
                 </div>
-              </button>
+              </PressButton>
             );
           })}
         </div>
@@ -348,12 +350,12 @@ function StepDiet({ data, onChange }: { data: FormData; onChange: (k: keyof Form
           {allergyOptions.map((a) => {
             const selected = data.allergies.includes(a.label);
             return (
-              <button
+              <PressButton
                 key={a.label}
                 type="button"
                 onClick={() => toggleAllergy(a.label)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 text-xs font-medium transition-all",
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 text-xs font-medium transition-[box-shadow,background-color,border-color,color] duration-200",
                   selected
                     ? "border-destructive bg-destructive/10 text-destructive"
                     : "border-border bg-card text-muted-foreground hover:border-foreground"
@@ -361,7 +363,7 @@ function StepDiet({ data, onChange }: { data: FormData; onChange: (k: keyof Form
               >
                 <span>{a.emoji}</span>
                 {a.label}
-              </button>
+              </PressButton>
             );
           })}
         </div>
@@ -556,16 +558,10 @@ export default function OnboardingClient() {
         </div>
 
         {/* Progress bar */}
+        {/* Adım çubukları yayla dolar (ileri/geri o anki hızla). */}
         <div className="flex gap-1.5 mb-4">
           {STEPS.map((_, i) => (
-            <div key={i} className="flex-1 h-1.5 rounded-full overflow-hidden bg-muted">
-              <div
-                className={cn(
-                  "h-full rounded-full transition-all duration-500",
-                  i < step ? "bg-primary w-full" : i === step ? "bg-primary w-1/2" : "w-0"
-                )}
-              />
-            </div>
+            <Progress key={i} value={i < step ? 100 : i === step ? 50 : 0} className="flex-1 h-1.5 bg-muted" />
           ))}
         </div>
 
@@ -576,11 +572,14 @@ export default function OnboardingClient() {
 
       {/* Step content */}
       <div className="flex-1 overflow-y-auto px-5 pb-6 relative z-10">
-        {step === 0 && <StepGoal value={data.goalType} onChange={handleGoalSelect} />}
-        {step === 1 && <StepPersonal data={data} onChange={update} />}
-        {step === 2 && <StepTarget data={data} onChange={update} />}
-        {step === 3 && <StepDiet data={data} onChange={update} />}
-        {step === 4 && <StepSummary data={data} />}
+        {/* Her adım yükselerek gelir (key ile yeniden takılır). */}
+        <div key={step} data-in className="ml-rise">
+          {step === 0 && <StepGoal value={data.goalType} onChange={handleGoalSelect} />}
+          {step === 1 && <StepPersonal data={data} onChange={update} />}
+          {step === 2 && <StepTarget data={data} onChange={update} />}
+          {step === 3 && <StepDiet data={data} onChange={update} />}
+          {step === 4 && <StepSummary data={data} />}
+        </div>
       </div>
 
       {/* Footer nav */}

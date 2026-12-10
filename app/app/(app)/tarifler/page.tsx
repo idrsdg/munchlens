@@ -14,6 +14,20 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import PageHeroBanner from "@/components/page-hero-banner";
 import { useT } from "@/lib/i18n/context";
+import { SlidingPill } from "@/components/motion/sliding-pill";
+import PressButton from "@/components/motion/press-button";
+import SpringHeight from "@/components/motion/spring-height";
+import { usePress } from "@/components/motion/press";
+
+/** Tarif kartı: gerçek bağlantı; basınca ezilir, üzerine gelince yayla kalkar, listede sırayla yükselir. */
+function RecipeLink({ href, order, children }: { href: string; order: number; children: React.ReactNode }) {
+  const press = usePress<HTMLAnchorElement>(0.35);
+  return (
+    <Link ref={press} href={href} data-in className="ml-rise ml-lift block rounded-lg" style={{ animationDelay: `${Math.min(order, 8) * 45}ms` }}>
+      {children}
+    </Link>
+  );
+}
 
 interface Recipe {
   id: number;
@@ -107,20 +121,25 @@ export default function TariflerPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex rounded-2xl border border-border overflow-hidden">
+      {/* Seçili sekme zemini tek düğüm: sekme değişince yayla kayar. */}
+      <div role="tablist" className="group/pill relative flex rounded-2xl border border-border overflow-hidden">
+        <SlidingPill activeKey={tab} className="bg-primary" />
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button
+          <PressButton
             key={key}
-            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            data-pill-key={key}
+            amount={0.5}
             onClick={() => { setTab(key as any); setRecipes([]); }}
             className={cn(
-              "flex-1 py-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors",
-              tab === key ? "bg-primary text-white" : "text-muted-foreground"
+              "relative flex-1 py-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors duration-200",
+              tab === key ? "bg-primary text-white group-data-[pill-ready]/pill:bg-transparent" : "text-muted-foreground"
             )}
           >
             <Icon className="h-4 w-4" />
             {label}
-          </button>
+          </PressButton>
         ))}
       </div>
 
@@ -161,54 +180,60 @@ export default function TariflerPage() {
         </div>
       )}
 
-      {/* Filters */}
+      {/* Filters — panel yerinde açılır (yükseklik yayla) */}
+      <SpringHeight className="!mt-0">
       {showFilters && tab === "discover" && (
-        <div className="space-y-4 bg-muted/50 rounded-2xl p-4">
+        <div className="pt-5"><div className="space-y-4 bg-muted/50 rounded-2xl p-4">
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.recipes.category}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="group/pill relative flex flex-wrap gap-2">
+              <SlidingPill activeKey={mealType || "_all"} className="rounded-full border border-primary bg-primary/10" />
               {MEAL_TYPES.map((m) => (
-                <button
+                <PressButton
                   key={m.value}
-                  type="button"
+                  data-pill-key={m.value || "_all"}
+                  aria-pressed={mealType === m.value}
                   onClick={() => setMealType(m.value)}
                   className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
+                    "relative px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-200",
                     mealType === m.value
-                      ? "border-primary bg-primary/10 text-primary"
+                      ? "border-primary bg-primary/10 text-primary group-data-[pill-ready]/pill:border-transparent group-data-[pill-ready]/pill:bg-transparent"
                       : "border-border text-muted-foreground bg-card"
                   )}
                 >
                   {m.label}
-                </button>
+                </PressButton>
               ))}
             </div>
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.recipes.prepTime}</p>
-            <div className="flex gap-2">
+            <div className="group/pill relative flex gap-2">
+              <SlidingPill activeKey={maxTime || "_any"} className="rounded-full border border-primary bg-primary/10" />
               {TIME_FILTERS.map((tf) => (
-                <button
+                <PressButton
                   key={tf.value}
-                  type="button"
+                  data-pill-key={tf.value || "_any"}
+                  aria-pressed={maxTime === tf.value}
                   onClick={() => setMaxTime(tf.value)}
                   className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
+                    "relative px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-200",
                     maxTime === tf.value
-                      ? "border-primary bg-primary/10 text-primary"
+                      ? "border-primary bg-primary/10 text-primary group-data-[pill-ready]/pill:border-transparent group-data-[pill-ready]/pill:bg-transparent"
                       : "border-border text-muted-foreground bg-card"
                   )}
                 >
                   {tf.label}
-                </button>
+                </PressButton>
               ))}
             </div>
           </div>
           <Button size="sm" onClick={fetchRecipes} className="w-full bg-primary hover:bg-primary/90 rounded-xl">
             {t.recipes.apply}
           </Button>
-        </div>
+        </div></div>
       )}
+      </SpringHeight>
 
       {/* Recipe list */}
       {loading ? (
@@ -227,11 +252,11 @@ export default function TariflerPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {recipes.map((recipe) => {
+          {recipes.map((recipe, i) => {
             const cal = recipe.calories ? Math.round(recipe.calories) : null;
             return (
-              <Link key={recipe.id} href={`/tarifler/${recipe.id}`}>
-                <Card className="overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 h-full border-border">
+              <RecipeLink key={recipe.id} order={i} href={`/tarifler/${recipe.id}`}>
+                <Card className="overflow-hidden hover:shadow-md transition-shadow duration-200 h-full border-border">
                   <div className="relative">
                     <img
                       src={recipe.image}
@@ -264,7 +289,7 @@ export default function TariflerPage() {
                     </div>
                   </CardContent>
                 </Card>
-              </Link>
+              </RecipeLink>
             );
           })}
         </div>
