@@ -1,4 +1,5 @@
 import Redis from "ioredis";
+import { consumeDailyLimit } from "./daily-limit";
 
 let redis: Redis | null = null;
 
@@ -28,32 +29,13 @@ export function redisQuotaStore(): import("./photo-quota").QuotaStore {
   };
 }
 
-// Rate limit: kullanıcı başına günlük limit
+// Rate limit: kullanıcı başına günlük limit (gün İstanbul'a göre; lib/daily-limit.ts)
 export async function checkRateLimit(
   userId: string,
   action: string,
   limit: number
 ): Promise<{ allowed: boolean; remaining: number; resetAt: Date }> {
-  const client = getRedis();
-  const today = new Date().toISOString().split("T")[0];
-  const key = `rate:${userId}:${action}:${today}`;
-
-  const current = await client.incr(key);
-  if (current === 1) {
-    // TTL: gün sonuna kadar
-    const now = new Date();
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
-    const ttl = Math.floor((midnight.getTime() - now.getTime()) / 1000);
-    await client.expire(key, ttl);
-  }
-
-  const allowed = current <= limit;
-  const remaining = Math.max(0, limit - current);
-  const resetAt = new Date();
-  resetAt.setHours(24, 0, 0, 0);
-
-  return { allowed, remaining, resetAt };
+  return consumeDailyLimit(redisQuotaStore(), userId, action, limit);
 }
 
 // Cache: genel amaçlı
