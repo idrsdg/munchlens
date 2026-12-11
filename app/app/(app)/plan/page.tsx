@@ -3,14 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sparkles, Loader2, CalendarDays, Flame, Beef, Wheat, Droplets,
-  ChevronLeft, ChevronRight, RefreshCw,
-} from "lucide-react";
+import { Sparkles, Loader2, CalendarDays, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
-import PageHeroBanner from "@/components/page-hero-banner";
+import PageHead from "@/components/brand/page-head";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import PressButton from "@/components/motion/press-button";
 
@@ -45,11 +42,16 @@ function addDays(dateStr: string, n: number) {
   const d = new Date(dateStr); d.setDate(d.getDate() + n); return d;
 }
 
-function MacroPill({ icon: Icon, value, unit, color }: { icon: any; value: number; unit: string; color: string }) {
+/** Enerji dağılımı çubuğu: protein (mürekkep), karbonhidrat (grafit), yağ (persimmon) kcal oranında. */
+function MacroSplit({ p, c, f, className }: { p: number; c: number; f: number; className?: string }) {
+  const e = [p * 4, c * 4, f * 9];
+  const tot = e[0] + e[1] + e[2] || 1;
   return (
-    <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium", color)}>
-      <Icon className="h-3 w-3" />{value}{unit}
-    </span>
+    <div aria-hidden className={cn("flex h-1.5 overflow-hidden rounded-full bg-rule-2", className)}>
+      <i className="block h-full bg-macro-p" style={{ width: `${(e[0] / tot) * 100}%` }} />
+      <i className="block h-full bg-macro-c" style={{ width: `${(e[1] / tot) * 100}%` }} />
+      <i className="block h-full bg-macro-f" style={{ width: `${(e[2] / tot) * 100}%` }} />
+    </div>
   );
 }
 
@@ -57,25 +59,26 @@ function MealCard({ type, meal, labels, macros, order = 0 }: {
   order?: number;
   type: string;
   meal: MealItem;
-  labels: Record<string, { label: string; emoji: string; bg: string }>;
+  labels: Record<string, { label: string; no: string }>;
   macros: { protein: string; carbs: string; fat: string };
 }) {
   const cfg = labels[type];
   return (
-    <div data-in className={cn("ml-rise rounded-2xl bg-gradient-to-br border border-border p-4 space-y-2", cfg.bg)} style={{ animationDelay: `${order * 60}ms` }}>
-      <div className="flex items-center gap-2">
-        <span className="text-lg">{cfg.emoji}</span>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{cfg.label}</p>
-        <Badge variant="outline" className="ml-auto text-xs font-bold">
-          <Flame className="h-3 w-3 mr-0.5 text-orange-500" />{meal.calories} kcal
-        </Badge>
+    <div data-in className="ml-rise grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b border-rule-2 py-4 last:border-b-0" style={{ animationDelay: `${order * 60}ms` }}>
+      <div className="min-w-0">
+        <p className="ml-cap text-foreground">{cfg.label} <span className="text-ink-3">· No. {cfg.no}</span></p>
+        <p className="mt-2 font-display text-[21px] leading-tight tracking-[-0.01em]">{meal.name}</p>
+        <p className="ml-num mt-1 text-[12px] text-ink-2">{meal.portion}</p>
       </div>
-      <p className="font-semibold text-sm leading-snug">{meal.name}</p>
-      <p className="text-xs text-muted-foreground">{meal.portion}</p>
-      <div className="flex gap-3 pt-1">
-        <MacroPill icon={Beef}    value={meal.protein} unit={`g ${macros.protein}`} color="text-blue-600" />
-        <MacroPill icon={Wheat}   value={meal.carbs}   unit={`g ${macros.carbs}`}   color="text-amber-600" />
-        <MacroPill icon={Droplets} value={meal.fat}    unit={`g ${macros.fat}`}     color="text-rose-500" />
+      <p className="ml-num text-right text-[22px] leading-none">
+        {meal.calories}
+        <small className="mt-1 block text-[10.5px] tracking-normal text-ink-3">kcal</small>
+      </p>
+      <div className="col-span-2">
+        <MacroSplit p={meal.protein} c={meal.carbs} f={meal.fat} className="max-w-[260px]" />
+        <p className="ml-num mt-2 text-[11.5px] text-ink-2">
+          {macros.protein} {meal.protein} g · {macros.carbs} {meal.carbs} g · {macros.fat} {meal.fat} g
+        </p>
       </div>
     </div>
   );
@@ -89,11 +92,11 @@ export default function PlanPage() {
   const [selectedDay, setSelectedDay] = useState(0);
   const [weekStart] = useState(getMonday());
 
-  const MEAL_LABELS: Record<string, { label: string; emoji: string; bg: string }> = {
-    kahvalti: { label: t.plan.breakfast, emoji: "☀️", bg: "from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30" },
-    ogle:     { label: t.plan.lunch,     emoji: "🌤️", bg: "from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30" },
-    aksam:    { label: t.plan.dinner,    emoji: "🌙", bg: "from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30" },
-    ara_ogun: { label: t.plan.snack,     emoji: "🍎", bg: "from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30" },
+  const MEAL_LABELS: Record<string, { label: string; no: string }> = {
+    kahvalti: { label: t.plan.breakfast, no: "01" },
+    ogle:     { label: t.plan.lunch,     no: "02" },
+    aksam:    { label: t.plan.dinner,    no: "03" },
+    ara_ogun: { label: t.plan.snack,     no: "04" },
   };
 
   const fetchPlan = useCallback(async () => {
@@ -131,138 +134,134 @@ export default function PlanPage() {
   const currentDay = plan?.planData?.days?.[selectedDay];
 
   return (
-    <div className="px-4 py-6 md:px-8 md:py-8 max-w-3xl mx-auto space-y-5">
-      <PageHeroBanner
-        src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80"
-        alt="Meal prep containers"
+    <div className="mx-auto max-w-[1280px] px-[18px] py-6 md:px-12 md:py-9">
+      <PageHead
+        eyebrow={`AI · ${t.plan.sevenDays}`}
         title={t.plan.title}
         subtitle={`${new Date(weekStart).toLocaleDateString(t.dateLocale as any, { day: "numeric", month: "long" })} ${t.plan.subtitle}`}
-        gradient="green"
-        badge="AI"
-      />
-      <div className="flex items-start justify-between -mt-2">
-        <div />
-        {plan && (
-          <Button variant="outline" size="sm" onClick={generate} disabled={generating} className="rounded-xl shrink-0">
+        actions={plan && (
+          <Button variant="outline" size="sm" onClick={generate} disabled={generating} className="shrink-0">
             {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            <span className="ml-1.5 hidden sm:inline">{t.plan.refresh}</span>
+            <span className="hidden sm:inline">{t.plan.refresh}</span>
           </Button>
         )}
-      </div>
+      />
 
-      {loadingPlan && <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
+      {loadingPlan && <div className="flex justify-center py-24"><Loader2 className="h-7 w-7 animate-spin text-ink-3" /></div>}
 
       {!loadingPlan && !plan && (
-        <div className="flex flex-col items-center justify-center py-20 px-6 text-center space-y-6">
-          <div className="relative">
-            <div className="w-24 h-24 bg-gradient-to-br from-primary/20 to-orange-200 dark:to-orange-900 rounded-full flex items-center justify-center">
-              <CalendarDays className="h-10 w-10 text-primary" />
-            </div>
-            <div className="absolute -top-1 -right-1 w-8 h-8 bg-gradient-to-br from-violet-400 to-purple-600 rounded-full flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-white" />
-            </div>
-          </div>
-          <div>
-            <h2 className="text-xl font-bold">{t.plan.noplan}</h2>
-            <p className="text-sm text-muted-foreground mt-2 max-w-xs">{t.plan.noplanDesc}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-3 text-center w-full max-w-xs">
-            {[
-              { emoji: "🍽️", label: t.plan.sevenDaysFeat },
-              { emoji: "⚡", label: t.plan.fourMealsFeat },
-              { emoji: "🎯", label: t.plan.personalFeat },
-            ].map((f) => (
-              <div key={f.label} className="bg-card border border-border rounded-xl p-3">
-                <p className="text-2xl">{f.emoji}</p>
-                <p className="text-xs text-muted-foreground mt-1 font-medium">{f.label}</p>
+        <div className="ml-panel mx-auto mt-4 max-w-[640px] px-6 py-12 text-center md:px-10">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-[12px] bg-background shadow-[inset_0_0_0_1px_var(--panel-edge)]">
+            <CalendarDays className="h-6 w-6" />
+          </span>
+          <h2 className="mt-6 text-[30px] leading-tight">{t.plan.noplan}</h2>
+          <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted-foreground">{t.plan.noplanDesc}</p>
+          <div className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-rule bg-rule">
+            {[t.plan.sevenDaysFeat, t.plan.fourMealsFeat, t.plan.personalFeat].map((label, i) => (
+              <div key={label} className="bg-card px-3 py-4">
+                <p className="ml-num text-[11px] text-ink-3">0{i + 1}</p>
+                <p className="mt-1.5 text-[13px] font-semibold">{label}</p>
               </div>
             ))}
           </div>
-          <Button onClick={generate} disabled={generating}
-            className="w-full max-w-xs h-13 rounded-2xl bg-gradient-to-r from-primary to-orange-500 hover:opacity-90 shadow-lg shadow-primary/25 font-bold text-base">
-            {generating ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" />{t.plan.generating}</> : <><Sparkles className="h-5 w-5 mr-2" />{t.plan.generate}</>}
+          <Button onClick={generate} disabled={generating} size="lg" className="mt-8 w-full max-w-xs">
+            {generating ? <><Loader2 className="h-5 w-5 animate-spin" />{t.plan.generating}</> : <><Sparkles className="h-5 w-5" />{t.plan.generate}</>}
           </Button>
-          <p className="text-xs text-muted-foreground">{t.plan.generatingTime}</p>
+          <p className="ml-num mt-3 text-[11.5px] text-ink-3">{t.plan.generatingTime}</p>
         </div>
       )}
 
       {!loadingPlan && plan && (
-        <>
-          <div className="bg-gradient-to-r from-primary to-orange-500 rounded-2xl p-4 text-white flex items-center justify-between">
-            <div>
-              <p className="text-sm text-white/80">{t.plan.weeklyAvg}</p>
-              <p className="text-3xl font-black">{Math.round(plan.totalCaloriesAvg)}</p>
-              <p className="text-sm text-white/80">{t.plan.perDay}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-white/80 text-xs">{t.plan.sevenDays}</p>
-              <p className="text-4xl mt-1">🍽️</p>
-            </div>
-          </div>
-
+        <div className="space-y-5">
           {/* Seçili günün çerçevesi tek düğüm: gün değişince yayla kayar (şeritle birlikte kayar). */}
-          <div className="group/pill relative flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-            <SlidingPill activeKey={selectedDay} className="rounded-2xl border-2 border-primary bg-primary/10" />
+          <div className="group/pill relative grid grid-cols-7 gap-1.5 md:gap-2">
+            <SlidingPill activeKey={selectedDay} className="rounded-[12px] bg-card shadow-[var(--sh-2)]" />
             {dayTabs.map((d, i) => (
               <PressButton key={i} data-pill-key={i} aria-pressed={selectedDay === i} onClick={() => setSelectedDay(i)}
                 className={cn(
-                  "relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl border-2 transition-colors duration-200 shrink-0",
-                  selectedDay === i ? "border-primary bg-primary/10 group-data-[pill-ready]/pill:border-transparent group-data-[pill-ready]/pill:bg-transparent" : "border-border bg-card hover:bg-accent",
-                  d.isToday && selectedDay !== i && "border-dashed border-primary/50"
+                  "relative flex flex-col items-start rounded-[12px] border px-2 py-2.5 text-left transition-colors duration-200 md:px-3.5 md:py-3",
+                  selectedDay === i
+                    ? "border-[var(--panel-edge)] bg-card shadow-[var(--sh-2)] group-data-[pill-ready]/pill:bg-transparent group-data-[pill-ready]/pill:shadow-none"
+                    : "border-foreground/5 bg-card/55 hover:bg-card/80",
                 )}>
-                <span className={cn("text-xs font-semibold", selectedDay === i ? "text-primary" : "text-muted-foreground")}>{d.label}</span>
-                <span className={cn("text-lg font-black", selectedDay === i ? "text-primary" : "")}>{d.date}</span>
-                {d.isToday && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                <span className="ml-cap flex w-full justify-between text-[10px] text-ink-3">
+                  <span>{d.label}</span>
+                  {d.isToday && <span className="hidden text-persimmon md:inline">{t.plan.today}</span>}
+                </span>
+                <span className="mt-1.5 font-display text-[19px] leading-none md:text-[26px]">{d.date}</span>
+                {d.isToday && <span className="ml-dot mt-2 md:hidden" />}
               </PressButton>
             ))}
           </div>
 
-          {currentDay && (
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <h2 className="text-lg font-bold">{currentDay.dayName}</h2>
-                {dayTabs[selectedDay]?.isToday && (
-                  <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">{t.plan.today}</Badge>
-                )}
+          <div className="grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
+            <aside className="ml-panel divide-y divide-rule-2">
+              <div className="px-5 py-5">
+                <p className="ml-cap">{t.plan.weeklyAvg}</p>
+                <p className="ml-num mt-3 flex items-baseline gap-2 text-[46px] font-normal leading-[0.9] tracking-[-0.05em]">
+                  {Math.round(plan.totalCaloriesAvg)}
+                  <span className="font-display text-[17px] tracking-normal text-ink-2">kcal</span>
+                </p>
+                <p className="ml-num mt-3 text-[11px] text-ink-3">{t.plan.perDay}</p>
               </div>
-              {/* Gün değişince öğünler sırayla yükselerek gelir (key ile yeniden takılır). */}
-              <div key={selectedDay} className="space-y-3">
-                <div className="bg-gradient-to-r from-primary/10 to-orange-100 dark:to-orange-950/30 rounded-2xl px-4 py-3 flex items-center justify-between">
-                  <p className="text-sm font-semibold">{t.plan.daily}</p>
-                  <div className="flex items-center gap-1.5 text-primary font-black text-lg">
-                    <Flame className="h-5 w-5" />{currentDay.totalCalories} kcal
-                  </div>
+              {currentDay && (
+                <div className="px-5 py-5">
+                  <p className="ml-cap">{t.plan.daily}</p>
+                  <p className="ml-num mt-3 text-[30px] leading-none tracking-[-0.04em]">{currentDay.totalCalories} <small className="text-[12px] tracking-normal text-ink-3">kcal</small></p>
+                  {(() => {
+                    const ms = Object.values(currentDay.meals);
+                    const P = ms.reduce((a, m) => a + m.protein, 0), C = ms.reduce((a, m) => a + m.carbs, 0), F = ms.reduce((a, m) => a + m.fat, 0);
+                    return (
+                      <>
+                        <MacroSplit p={P} c={C} f={F} className="mt-4" />
+                        <dl className="mt-3 grid grid-cols-3 gap-2">
+                          {[[t.dashboard.protein, P, "bg-macro-p"], [t.dashboard.carbs, C, "bg-macro-c"], [t.dashboard.fat, F, "bg-macro-f"]].map(([l, v, cl]) => (
+                            <div key={l as string}>
+                              <dt className="flex items-center gap-1.5 text-[11.5px] text-ink-2"><i className={cn("block h-1.5 w-1.5 rounded-full", cl as string)} />{l}</dt>
+                              <dd className="ml-num mt-1 text-[15px]">{Math.round(v as number)} g</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </>
+                    );
+                  })()}
                 </div>
-                {(["kahvalti", "ogle", "aksam", "ara_ogun"] as const).map((m, i) => (
-                  <MealCard key={m} order={i} type={m} meal={currentDay.meals[m]} labels={MEAL_LABELS} macros={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat }} />
-                ))}
-              </div>
-            </div>
-          )}
+              )}
+            </aside>
 
-          <div className="flex justify-between pt-2">
-            <Button variant="outline" size="sm" onClick={() => setSelectedDay((d) => Math.max(0, d - 1))} disabled={selectedDay === 0} className="rounded-xl">
+            {currentDay && (
+              <section className="ml-panel px-5 py-2 md:px-6">
+                <div className="flex items-center gap-3 border-b border-rule pb-3 pt-4">
+                  <h2 className="text-[24px] leading-tight">{currentDay.dayName}</h2>
+                  {dayTabs[selectedDay]?.isToday && <Badge variant="accent">{t.plan.today}</Badge>}
+                </div>
+                {/* Gün değişince öğünler sırayla yükselerek gelir (key ile yeniden takılır). */}
+                <div key={selectedDay}>
+                  {(["kahvalti", "ogle", "aksam", "ara_ogun"] as const).map((m, i) => (
+                    <MealCard key={m} order={i} type={m} meal={currentDay.meals[m]} labels={MEAL_LABELS} macros={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat }} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <div className="flex justify-between">
+            <Button variant="outline" size="sm" onClick={() => setSelectedDay((d) => Math.max(0, d - 1))} disabled={selectedDay === 0}>
               <ChevronLeft className="h-4 w-4" /> {t.plan.prev}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setSelectedDay((d) => Math.min(6, d + 1))} disabled={selectedDay === 6} className="rounded-xl">
+            <Button variant="outline" size="sm" onClick={() => setSelectedDay((d) => Math.min(6, d + 1))} disabled={selectedDay === 6}>
               {t.plan.next} <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-        </>
+        </div>
       )}
 
       {generating && (
-        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center z-50 gap-4">
-          <div className="w-20 h-20 bg-gradient-to-br from-primary to-orange-500 rounded-full flex items-center justify-center animate-pulse shadow-xl shadow-primary/30">
-            <Sparkles className="h-10 w-10 text-white" />
-          </div>
-          <p className="text-xl font-bold">{t.plan.generating}</p>
+        <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/85 backdrop-blur-sm">
+          <span className="ml-dot" />
+          <p className="ml-display mt-2 text-[30px]">{t.plan.generating}</p>
           <p className="text-sm text-muted-foreground">{t.plan.generatingMessage}</p>
-          <div className="flex gap-1.5 mt-2">
-            {["🥗", "🍳", "🍲", "🍎"].map((e, i) => (
-              <span key={i} className="text-2xl">{e}</span>
-            ))}
-          </div>
+          <div className="mt-3 h-[3px] w-48 overflow-hidden rounded-full bg-rule-2"><i className="block h-full w-1/3 animate-pulse rounded-full bg-ink" /></div>
         </div>
       )}
     </div>

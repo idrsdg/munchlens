@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link";
 import LanguageSwitcher from "@/components/language-switcher";
 import { useT } from "@/lib/i18n/context";
+import Logo from "@/components/brand/logo";
 import SpringHeight from "@/components/motion/spring-height";
 
 export default function GirisPage() {
@@ -53,39 +54,26 @@ export default function GirisPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background food photo */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1920&q=80"
-          alt="Healthy food"
-          className="w-full h-full object-cover opacity-10 dark:opacity-5"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-background/80" />
-      </div>
-      <div className="w-full max-w-md relative z-10">
-        {/* Language switcher top */}
-        <div className="flex justify-end mb-4">
-          <LanguageSwitcher compact />
-        </div>
-
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-orange-200 dark:shadow-orange-950">
-            <span className="text-3xl">🥗</span>
-          </div>
-          <h1 className="text-2xl font-bold">MunchLens</h1>
-          <p className="text-muted-foreground text-sm mt-1">{t.auth.tagline}</p>
+    <div className="min-h-screen bg-background">
+      <header className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between px-[18px] md:h-[72px] md:px-12">
+        <Logo />
+        <LanguageSwitcher compact />
+      </header>
+      <div className="mx-auto w-full max-w-[440px] px-[18px] pb-16 pt-6 md:pt-12">
+        <div className="mb-7">
+          <span className="ml-cap inline-flex items-center gap-2.5"><span className="ml-dot" />MunchLens</span>
+          <p className="ml-display mt-3 text-[34px] leading-[1.05] md:text-[40px]">{t.auth.tagline}</p>
         </div>
 
         {/* Giriş ↔ kayıt: kart yerinde büyür/küçülür (yay), yeni alanlar yükselerek gelir. */}
-        <Card className="shadow-xl border-border">
+        <Card>
           <SpringHeight>
           <CardHeader>
-            <CardTitle className="text-xl">{mode === "giris" ? t.auth.welcome : t.auth.welcomeNew}</CardTitle>
+            <CardTitle className="text-[26px]">{mode === "giris" ? t.auth.welcome : t.auth.welcomeNew}</CardTitle>
             <CardDescription>{mode === "giris" ? t.auth.subLogin : t.auth.subRegister}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button variant="outline" className="w-full h-11 rounded-xl font-medium border-border hover:bg-accent" onClick={handleGoogleSignIn}>
+            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
               <svg className="mr-2.5 h-4 w-4" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -96,15 +84,15 @@ export default function GirisPage() {
             </Button>
 
             {mode === "kayit" && (
-              <p data-in className="ml-rise text-xs text-center text-muted-foreground bg-muted/50 rounded-xl px-4 py-2">
+              <p data-in className="ml-rise rounded-[10px] bg-surface-2 px-4 py-2 text-center text-xs text-ink-2 shadow-[inset_0_0_0_1px_var(--panel-edge)]">
                 {t.auth.googleTip}
               </p>
             )}
 
             <div className="relative">
-              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white dark:bg-card px-2 text-muted-foreground">{t.auth.or}</span>
+              <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-rule" /></div>
+              <div className="relative flex justify-center">
+                <span className="ml-cap bg-card px-2">{t.auth.or}</span>
               </div>
             </div>
 
@@ -123,8 +111,8 @@ export default function GirisPage() {
                 <Label htmlFor="password">{t.auth.password}</Label>
                 <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
               </div>
-              {error && <p data-in className="ml-rise text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 h-11 rounded-xl" disabled={loading}>
+              {error && <p data-in className="ml-rise text-sm text-destructive" role="alert">{error}</p>}
+              <Button type="submit" size="lg" className="w-full" disabled={loading}>
                 {loading ? t.auth.loggingIn : mode === "giris" ? t.auth.login : t.auth.register}
               </Button>
             </form>
@@ -132,20 +120,20 @@ export default function GirisPage() {
             <div className="text-center text-sm">
               {mode === "giris" ? (
                 <span>{t.auth.noAccount}{" "}
-                  <button type="button" onClick={() => { setMode("kayit"); setError(""); }} className="text-orange-500 hover:underline font-medium">
+                  <button type="button" onClick={() => { setMode("kayit"); setError(""); }} className="font-semibold underline decoration-persimmon underline-offset-4 hover:decoration-2">
                     {t.auth.registerLink}
                   </button>
                 </span>
               ) : (
                 <span>{t.auth.haveAccount}{" "}
-                  <button type="button" onClick={() => { setMode("giris"); setError(""); }} className="text-orange-500 hover:underline font-medium">
+                  <button type="button" onClick={() => { setMode("giris"); setError(""); }} className="font-semibold underline decoration-persimmon underline-offset-4 hover:decoration-2">
                     {t.auth.loginLink}
                   </button>
                 </span>
               )}
             </div>
 
-            <p className="text-center text-xs text-gray-500">
+            <p className="text-center text-xs text-ink-2">
               {t.auth.termsText}{" "}
               <Link href="/gizlilik" className="underline">{t.auth.privacy}</Link>
               {" "}{t.auth.termsAnd}{" "}

@@ -85,15 +85,16 @@ export default function ProfilEditSheet({ open, onClose, user }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
-      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto">
+      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto rounded-t-[22px]">
+        <div className="mx-auto w-full max-w-xl">
         <SheetHeader>
           <SheetTitle>{t.profile.editTitle}</SheetTitle>
         </SheetHeader>
 
-        <div className="mt-4 space-y-4 pb-8">
+        <div className="mt-5 space-y-6 pb-8">
           {/* Basic info */}
           <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t.profile.basicInfo}</p>
+            <p className="ml-cap">{t.profile.basicInfo}</p>
             <div>
               <Label>{t.profile.name}</Label>
               <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t.profile.name} />
@@ -122,7 +123,7 @@ export default function ProfilEditSheet({ open, onClose, user }: Props) {
 
           {/* Goal & activity */}
           <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t.profile.goalActivity}</p>
+            <p className="ml-cap">{t.profile.goalActivity}</p>
             <div>
               <Label>{t.profile.goalLabel}</Label>
               <Select value={form.goalType} onValueChange={(v) => set("goalType", v)}>
@@ -165,7 +166,7 @@ export default function ProfilEditSheet({ open, onClose, user }: Props) {
 
           {/* Daily goals */}
           <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t.profile.dailyGoals}</p>
+            <p className="ml-cap">{t.profile.dailyGoals}</p>
             <div>
               <Label>{t.profile.calorieGoalLabel}</Label>
               <Input type="number" value={form.dailyCalorieGoal} onChange={(e) => set("dailyCalorieGoal", e.target.value)} placeholder="2000" />
@@ -189,11 +190,12 @@ export default function ProfilEditSheet({ open, onClose, user }: Props) {
           <Button
             onClick={handleSave}
             disabled={loading}
-            className="w-full bg-primary hover:bg-primary/90"
+            size="lg" className="w-full"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
             {t.common.save}
           </Button>
+        </div>
         </div>
       </SheetContent>
     </Sheet>

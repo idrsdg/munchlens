@@ -147,7 +147,7 @@ function ExpandTile({ item, open, dimmed, onToggle }: { item: ExpandTileItem; op
         ref={cardRef}
         data-xt-card
         data-open={open}
-        className="absolute left-0 top-0 h-full w-full overflow-hidden rounded-xl border border-border bg-muted/40 [contain:layout_paint] data-[active]:z-20 data-[open=true]:z-[21] data-[open=true]:bg-card data-[open=true]:shadow-xl data-[open=true]:border-primary/30 hover:border-primary/30 transition-[background-color,border-color,box-shadow] duration-200"
+        className="absolute left-0 top-0 h-full w-full overflow-hidden rounded-[12px] border border-[var(--panel-edge)] bg-card/70 [contain:layout_paint] data-[active]:z-20 data-[open=true]:z-[21] data-[open=true]:bg-card data-[open=true]:shadow-[var(--sh-2)] hover:border-foreground/20 transition-[background-color,border-color,box-shadow] duration-200"
       >
         <button
           ref={headRef}
@@ -158,9 +158,9 @@ function ExpandTile({ item, open, dimmed, onToggle }: { item: ExpandTileItem; op
           onPointerDown={() => press(1)} onPointerUp={() => press(0)} onPointerLeave={() => press(0)} onPointerCancel={() => press(0)}
           className="group absolute left-0 top-0 block h-14 w-full text-left [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-xl"
         >
-          <span className="pointer-events-none absolute left-2.5 top-3 flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-950">{item.icon}</span>
-          <span ref={titleRef} className="pointer-events-none absolute top-[11px] origin-top-left truncate text-xs font-medium group-hover:text-primary" style={{ left: TEXT_LEFT, maxWidth: `calc(100% - ${TEXT_LEFT + PAD}px)` }}>{item.title}</span>
-          <span ref={metaRef} className="pointer-events-none absolute top-[29px] origin-top-left whitespace-nowrap text-[10px] text-muted-foreground tabular-nums" style={{ left: TEXT_LEFT }}>{item.meta}</span>
+          <span className="pointer-events-none absolute left-2.5 top-3 flex h-8 w-8 items-center justify-center rounded-[9px] bg-background shadow-[inset_0_0_0_1px_var(--panel-edge)]">{item.icon}</span>
+          <span ref={titleRef} className="pointer-events-none absolute top-[11px] origin-top-left truncate text-xs font-semibold" style={{ left: TEXT_LEFT, maxWidth: `calc(100% - ${TEXT_LEFT + PAD}px)` }}>{item.title}</span>
+          <span ref={metaRef} className="pointer-events-none absolute top-[29px] origin-top-left whitespace-nowrap font-mono text-[10px] text-ink-3 tabular-nums" style={{ left: TEXT_LEFT }}>{item.meta}</span>
         </button>
         <div
           ref={bodyRef}

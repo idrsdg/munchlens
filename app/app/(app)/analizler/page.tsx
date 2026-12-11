@@ -2,15 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, PieChart, Pie, Cell, Legend
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
+  ResponsiveContainer, PieChart, Pie, Cell,
 } from "recharts";
-import { Flame, TrendingUp, Award, Utensils, Loader2, BarChart2, Download } from "lucide-react";
+import { Loader2, BarChart2, Download } from "lucide-react";
+import Dials, { type DialItem } from "@/components/instrument/dials";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
-import PageHeroBanner from "@/components/page-hero-banner";
+import PageHead from "@/components/brand/page-head";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import PressButton from "@/components/motion/press-button";
 
@@ -37,7 +37,9 @@ interface Analytics {
   };
 }
 
-const PIE_COLORS = ["#f97316", "#3b82f6", "#22c55e", "#a855f7"];
+/** Öğün dağılımı: mürekkep, grafit, persimmon, sessiz gri (tema değişkenleri; koyu temada kendiliğinden döner). */
+const PIE_COLORS = ["var(--macro-p)", "var(--macro-c)", "var(--persimmon)", "var(--ink-3)"];
+const AXIS_TICK = { fontSize: 10, fill: "var(--ink-3)", fontFamily: "var(--font-mono)" };
 
 export default function AnalizlerPage() {
   const t = useT();
@@ -68,7 +70,7 @@ export default function AnalizlerPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-60">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-7 w-7 animate-spin text-ink-3" />
       </div>
     );
   }
@@ -86,197 +88,174 @@ export default function AnalizlerPage() {
     .filter(([, v]) => v > 0)
     .map(([k, v]) => ({ name: MEAL_LABELS[k] || k, value: v }));
 
-  const macroComparison = [
-    { label: t.analysis.protein, avg: averages.protein, goal: goals.proteinGoalG, color: "bg-blue-500" },
-    { label: t.analysis.carbs, avg: averages.carbs, goal: goals.carbGoalG, color: "bg-yellow-500" },
-    { label: t.analysis.fat, avg: averages.fat, goal: goals.fatGoalG, color: "bg-red-400" },
+  const macroDials: DialItem[] = [
+    { key: "p", label: t.analysis.protein, unit: "g", value: averages.protein, goal: goals.proteinGoalG || Math.max(1, averages.protein) },
+    { key: "c", label: t.analysis.carbs, unit: "g", value: averages.carbs, goal: goals.carbGoalG || Math.max(1, averages.carbs) },
+    { key: "f", label: t.analysis.fat, unit: "g", value: averages.fat, goal: goals.fatGoalG || Math.max(1, averages.fat) },
   ];
 
   const calGoalPct = goals.dailyCalorieGoal
     ? Math.round((averages.calories / goals.dailyCalorieGoal) * 100)
     : null;
 
+  const tooltipStyle = {
+    background: "var(--card)", border: "1px solid var(--panel-edge)", borderRadius: 10, boxShadow: "var(--sh-2)",
+    fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--foreground)",
+  };
+
   return (
-    <div className="px-4 py-6 md:px-8 md:py-8 space-y-5 max-w-3xl mx-auto">
-      <PageHeroBanner
-        src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=80"
-        alt="Healthy food analytics"
+    <div className="mx-auto max-w-[1280px] px-[18px] py-6 md:px-12 md:py-9">
+      <PageHead
+        eyebrow={`${loggedDays} ${t.analysis.loggedDays}`}
         title={t.analysis.title}
-        gradient="dark"
-      />
-      {/* Period toggle + CSV export */}
-      <div className="flex justify-between items-center -mt-2">
-        <a
-          href="/api/analizler/export"
-          download
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors border rounded-xl px-3 py-1.5"
-        >
-          <Download className="h-3.5 w-3.5" />
-          CSV İndir
-        </a>
-        <div role="radiogroup" className="group/pill relative flex rounded-xl border overflow-hidden">
-          <SlidingPill activeKey={period} className="bg-orange-500" />
-          {PERIOD_OPTIONS.map((p) => (
-            <PressButton
-              key={p.value}
-              role="radio"
-              aria-checked={period === p.value}
-              data-pill-key={p.value}
-              amount={0.6}
-              onClick={() => setPeriod(p.value)}
-              className={cn(
-                "relative px-3 py-1.5 text-xs font-medium transition-colors duration-200",
-                period === p.value ? "bg-orange-500 text-white group-data-[pill-ready]/pill:bg-transparent" : "text-muted-foreground"
-              )}
+        actions={
+          <>
+            <a
+              href="/api/analizler/export"
+              download
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-[13.5px] font-semibold transition-colors hover:border-foreground"
             >
-              {p.label}
-            </PressButton>
-          ))}
+              <Download className="h-4 w-4" />
+              {t.analyticsPage.csvDownload}
+            </a>
+            <div role="radiogroup" aria-label={t.analysis.title} className="group/pill relative flex rounded-full bg-foreground/[0.05] p-1">
+              <SlidingPill activeKey={period} className="rounded-full bg-primary" />
+              {PERIOD_OPTIONS.map((p) => (
+                <PressButton
+                  key={p.value}
+                  role="radio"
+                  aria-checked={period === p.value}
+                  data-pill-key={p.value}
+                  amount={0.6}
+                  onClick={() => setPeriod(p.value)}
+                  className={cn(
+                    "relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200",
+                    period === p.value ? "bg-primary text-primary-foreground group-data-[pill-ready]/pill:bg-transparent" : "text-ink-2 hover:text-foreground"
+                  )}
+                >
+                  {p.label}
+                </PressButton>
+              ))}
+            </div>
+          </>
+        }
+      />
+
+      {/* Summary readout */}
+      <div className="ml-panel grid grid-cols-3">
+        {[
+          { label: t.analysis.avgKcal, value: averages.calories, extra: calGoalPct !== null ? `%${calGoalPct}` : null, hot: calGoalPct !== null && calGoalPct > 110 },
+          { label: t.analysis.loggedDays, value: loggedDays, extra: null, hot: false },
+          { label: t.analysis.streak, value: streak, extra: null, hot: false },
+        ].map((m, i) => (
+          <div key={m.label} className={cn("px-4 py-5 md:px-7 md:py-6", i > 0 && "border-l border-rule-2")}>
+            <p className="ml-num text-[24px] leading-none tracking-[-0.04em] md:text-[34px]">
+              {m.value}
+              {m.extra && <small className={cn("ml-2 text-[12px] tracking-normal", m.hot ? "text-persimmon" : "text-ink-3")}>{m.extra}</small>}
+            </p>
+            <p className="ml-cap mt-3 text-[10px] md:text-[11px]">{m.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-6">
+        <div className="space-y-5">
+          {/* Calorie chart */}
+          {chartData.length >= 2 ? (
+            <Card>
+              <CardHeader className="pb-2">
+                <p className="ml-cap">{t.analysis.calorie} · kcal</p>
+                <CardTitle className="text-[24px]">{t.analysis.dailyCalories}</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={chartData} barSize={14}>
+                    <CartesianGrid vertical={false} stroke="var(--rule-2)" />
+                    <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "var(--rule)" }} interval="preserveStartEnd" />
+                    <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={38} />
+                    <Tooltip cursor={{ fill: "var(--foreground)", fillOpacity: 0.04 }} contentStyle={tooltipStyle} formatter={(v: number) => [`${v} kcal`, t.analysis.calorie]} />
+                    {goals.dailyCalorieGoal && <ReferenceLine y={goals.dailyCalorieGoal} stroke="var(--persimmon)" strokeDasharray="4 4" />}
+                    <Bar dataKey="kcal" fill="var(--macro-p)" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+                {goals.dailyCalorieGoal && (
+                  <p className="ml-num mt-2 flex items-center justify-center gap-2 text-[11px] text-ink-2">
+                    <i className="block h-px w-5 border-t border-dashed border-persimmon" />
+                    {t.analysis.goalLabel} {goals.dailyCalorieGoal} kcal/{t.analysis.perDay}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <BarChart2 className="mx-auto mb-3 h-7 w-7 text-ink-3" />
+                <p className="text-sm text-muted-foreground">{t.analysis.notEnoughData}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Top foods */}
+          {topFoods.length > 0 && (
+            <Card>
+              <CardHeader className="pb-1">
+                <CardTitle className="text-[24px]">{t.analysis.topFoods}</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                {topFoods.map((food, i) => (
+                  <div key={food.name} className="flex items-center gap-4 border-b border-rule-2 py-3 last:border-0">
+                    <span className="ml-num w-7 text-[11px] text-ink-3">{String(i + 1).padStart(3, "0")}</span>
+                    <p className="flex-1 truncate font-display text-[18px]">{food.name}</p>
+                    <span className="ml-num text-[13px] text-ink-2">{food.count}×</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          {/* Macro averages */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-[24px]">{t.analysis.macroAvg}</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <Dials items={macroDials} locale={t.dateLocale} goalWord={t.analyticsPage.goalWord} />
+            </CardContent>
+          </Card>
+
+          {/* Meal distribution */}
+          {mealPieData.length > 0 && (
+            <Card>
+              <CardHeader className="pb-0">
+                <CardTitle className="text-[24px]">{t.analysis.mealDist}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie data={mealPieData} cx="50%" cy="50%" innerRadius={52} outerRadius={74} paddingAngle={1.5} stroke="var(--card)" strokeWidth={2} dataKey="value">
+                      {mealPieData.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={tooltipStyle} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
+                  {mealPieData.map((m, i) => (
+                    <li key={m.name} className="flex items-center gap-2 text-[13px]">
+                      <i className="block h-2 w-2 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                      <span className="flex-1 text-ink-2">{m.name}</span>
+                      <span className="ml-num">{Math.round(m.value)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
-
-      {/* Summary cards */}
-      <div className="grid grid-cols-3 gap-2">
-        <Card>
-          <CardContent className="py-3 text-center">
-            <Flame className="h-4 w-4 text-orange-500 mx-auto mb-1" />
-            <p className="text-lg font-bold">{averages.calories}</p>
-            <p className="text-xs text-gray-500">{t.analysis.avgKcal}</p>
-            {calGoalPct !== null && (
-              <p className={`text-xs font-medium mt-0.5 ${calGoalPct > 110 ? "text-red-400" : calGoalPct >= 90 ? "text-green-500" : "text-yellow-500"}`}>
-                %{calGoalPct}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="py-3 text-center">
-            <TrendingUp className="h-4 w-4 text-blue-500 mx-auto mb-1" />
-            <p className="text-lg font-bold">{loggedDays}</p>
-            <p className="text-xs text-gray-500">{t.analysis.loggedDays}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="py-3 text-center">
-            <Award className="h-4 w-4 text-yellow-500 mx-auto mb-1" />
-            <p className="text-lg font-bold">{streak}</p>
-            <p className="text-xs text-gray-500">{t.analysis.streak}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Calorie chart */}
-      {chartData.length >= 2 ? (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <BarChart2 className="h-4 w-4 text-orange-400" />
-              {t.analysis.dailyCalories}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ResponsiveContainer width="100%" height={160}>
-              <BarChart data={chartData} barSize={12}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="date" tick={{ fontSize: 9 }} interval="preserveStartEnd" />
-                <YAxis tick={{ fontSize: 9 }} width={35} />
-                <Tooltip formatter={(v: number) => [`${v} kcal`, t.analysis.calorie]} />
-                <Bar dataKey="kcal" fill="#f97316" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-            {goals.dailyCalorieGoal && (
-              <p className="text-xs text-center text-gray-400 mt-1">
-                {t.analysis.goalLabel} {goals.dailyCalorieGoal} kcal/{t.analysis.perDay}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="py-8 text-center text-gray-400">
-            <BarChart2 className="h-8 w-8 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">{t.analysis.notEnoughData}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Macro averages */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{t.analysis.macroAvg}</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0 space-y-3">
-          {macroComparison.map(({ label, avg, goal, color }) => (
-            <div key={label}>
-              <div className="flex justify-between text-xs text-gray-500 mb-1">
-                <span>{label}</span>
-                <span>
-                  {avg}g {goal ? `/ ${goal}g` : ""}
-                  {goal ? ` (%${Math.min(200, Math.round((avg / goal) * 100))})` : ""}
-                </span>
-              </div>
-              {goal && (
-                <Progress
-                  value={Math.min(100, (avg / goal) * 100)}
-                  className={cn("h-2", `[&>*]:${color}`)}
-                />
-              )}
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Meal distribution */}
-      {mealPieData.length > 0 && (
-        <Card>
-          <CardHeader className="pb-0">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Utensils className="h-4 w-4 text-orange-400" />
-              {t.analysis.mealDist}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={180}>
-              <PieChart>
-                <Pie
-                  data={mealPieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={45}
-                  outerRadius={70}
-                  dataKey="value"
-                >
-                  {mealPieData.map((_, i) => (
-                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Legend iconType="circle" iconSize={8} />
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Top foods */}
-      {topFoods.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t.analysis.topFoods}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0 space-y-2">
-            {topFoods.map((food, i) => (
-              <div key={food.name} className="flex items-center gap-3">
-                <span className="text-xs text-gray-400 w-4">{i + 1}</span>
-                <div className="flex-1">
-                  <p className="text-sm font-medium truncate">{food.name}</p>
-                </div>
-                <span className="text-xs text-gray-400">{food.count}x</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }

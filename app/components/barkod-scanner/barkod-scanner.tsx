@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Barcode, Search, Plus, Loader2, Package } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/context";
@@ -37,10 +36,10 @@ export default function BarkodScanner({ mealType, date, onClose, onSuccess }: Pr
   const [adding, setAdding] = useState(false);
 
   const MEAL_LABELS: Record<string, string> = {
-    kahvalti: t.dashboard.breakfast,
-    ogle: t.dashboard.lunch,
-    aksam: t.dashboard.dinner,
-    ara_ogun: t.dashboard.snack,
+    kahvalti: t.addFood.breakfast,
+    ogle: t.addFood.lunch,
+    aksam: t.addFood.dinner,
+    ara_ogun: t.addFood.snack,
   };
 
   async function lookup() {
@@ -101,14 +100,14 @@ export default function BarkodScanner({ mealType, date, onClose, onSuccess }: Pr
     <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
       <SheetContent side="bottom" className="h-[75vh] flex flex-col">
         <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <Barcode className="h-4 w-4 text-primary" />
+          <div className="ml-cap">{MEAL_LABELS[mealType]}</div>
+          <SheetTitle className="flex items-center gap-2.5">
+            <Barcode className="h-5 w-5 text-ink" />
             {t.barcode.title}
-            <Badge variant="secondary">{MEAL_LABELS[mealType]}</Badge>
           </SheetTitle>
         </SheetHeader>
 
-        <div className="flex gap-2 mt-2">
+        <div className="mx-auto mt-2 flex w-full max-w-xl gap-2">
           <div className="relative flex-1">
             <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -116,45 +115,47 @@ export default function BarkodScanner({ mealType, date, onClose, onSuccess }: Pr
               value={code}
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && lookup()}
-              className="pl-9 rounded-xl font-mono tracking-wider"
+              className="pl-9 font-mono tracking-wider"
               inputMode="numeric"
               autoFocus
             />
           </div>
-          <Button onClick={lookup} disabled={loading || !code.trim()} className="rounded-xl bg-primary hover:bg-primary/90">
+          <Button onClick={lookup} disabled={loading || !code.trim()} size="icon" className="h-11 w-11" aria-label={t.common.search}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground text-center">{t.barcode.hint}</p>
+        <p className="ml-num mx-auto max-w-xl text-center text-[11px] text-ink-3">{t.barcode.hint}</p>
 
         {/* Product result */}
         {product && (
-          <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mt-2">
+          <div className="ml-panel mx-auto mt-2 w-full max-w-xl space-y-4 p-5">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-muted rounded-xl flex items-center justify-center shrink-0">
-                <Package className="h-5 w-5 text-muted-foreground" />
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-background shadow-[inset_0_0_0_1px_var(--panel-edge)]">
+                <Package className="h-5 w-5 text-ink" />
               </div>
               <div>
-                <p className="font-semibold">{product.name}</p>
+                <p className="font-display text-[20px] leading-tight">{product.name}</p>
                 {product.brand && (
-                  <p className="text-xs text-muted-foreground">{product.brand}</p>
+                  <p className="ml-cap mt-1">{product.brand}</p>
                 )}
               </div>
             </div>
 
             {/* Macro per portion */}
-            <div className="grid grid-cols-4 gap-2 text-center text-xs">
+            <div className="grid grid-cols-4 gap-px overflow-hidden rounded-[12px] border border-rule bg-rule text-center">
               {[
-                { label: t.barcode.calories, value: `${Math.round(product.calories * mult)}`, unit: "kcal", color: "text-orange-500" },
-                { label: t.barcode.protein, value: `${Math.round((product.protein || 0) * mult)}`, unit: "g", color: "text-blue-500" },
-                { label: t.barcode.carbs, value: `${Math.round((product.carbs || 0) * mult)}`, unit: "g", color: "text-yellow-500" },
-                { label: t.barcode.fat, value: `${Math.round((product.fat || 0) * mult)}`, unit: "g", color: "text-red-400" },
-              ].map(({ label, value, unit, color }) => (
-                <div key={label} className="bg-muted/50 rounded-xl p-2">
-                  <p className={`text-sm font-bold ${color}`}>{value}</p>
-                  <p className="text-muted-foreground">{unit}</p>
-                  <p className="text-muted-foreground">{label}</p>
+                { label: t.barcode.calories, value: `${Math.round(product.calories * mult)}`, unit: "kcal", dot: "var(--ink-3)" },
+                { label: t.barcode.protein, value: `${Math.round((product.protein || 0) * mult)}`, unit: "g", dot: "var(--macro-p)" },
+                { label: t.barcode.carbs, value: `${Math.round((product.carbs || 0) * mult)}`, unit: "g", dot: "var(--macro-c)" },
+                { label: t.barcode.fat, value: `${Math.round((product.fat || 0) * mult)}`, unit: "g", dot: "var(--macro-f)" },
+              ].map(({ label, value, unit, dot }) => (
+                <div key={label} className="bg-card px-2 py-3">
+                  <p className="ml-num text-[20px] leading-none">{value}<small className="ml-0.5 text-[10.5px] text-ink-3">{unit}</small></p>
+                  <p className="ml-cap mt-2 inline-flex items-center gap-1.5 text-[10px]">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
+                    {label}
+                  </p>
                 </div>
               ))}
             </div>
@@ -165,15 +166,15 @@ export default function BarkodScanner({ mealType, date, onClose, onSuccess }: Pr
                   type="number"
                   value={portion}
                   onChange={(e) => setPortion(e.target.value)}
-                  className="w-20 rounded-xl text-center"
+                  className="ml-num w-20 text-center"
                   min="1"
                 />
-                <span className="text-sm text-muted-foreground">{t.barcode.gram}</span>
+                <span className="ml-cap">{t.barcode.gram}</span>
               </div>
               <Button
                 onClick={addProduct}
                 disabled={adding}
-                className="flex-1 bg-primary hover:bg-primary/90 rounded-xl"
+                className="flex-1"
               >
                 {adding ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
                 {t.barcode.addToMeal}

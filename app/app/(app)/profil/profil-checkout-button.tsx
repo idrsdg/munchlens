@@ -32,8 +32,7 @@ export default function ProfilCheckoutButton({ plan, label, variant = "default" 
     <Button
       size="sm"
       variant={variant}
-      className={variant === "default" ? "bg-orange-500 hover:bg-orange-600" : "border-orange-300 text-orange-600"}
-      onClick={handleClick}
+            onClick={handleClick}
       disabled={loading}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : label}

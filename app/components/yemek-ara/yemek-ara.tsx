@@ -4,8 +4,8 @@ import { useState, useRef } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Loader2, Flame, X } from "lucide-react";
+import { Search, Plus, Loader2, X } from "lucide-react";
+import { energySplit } from "@/lib/instrument";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/context";
 
@@ -27,6 +27,18 @@ interface Props {
   onSuccess: () => void;
 }
 
+/** Enerji dağılımı (protein mürekkep, karb grafit, yağ persimmon). */
+function MacroBar({ p, c, f }: { p: number; c: number; f: number }) {
+  const [sp, sc, sf] = energySplit(p, c, f);
+  return (
+    <span className="flex h-1 w-14 overflow-hidden rounded-full bg-rule-2" aria-hidden>
+      <i className="block h-full" style={{ width: `${sp * 100}%`, background: "var(--macro-p)" }} />
+      <i className="block h-full" style={{ width: `${sc * 100}%`, background: "var(--macro-c)" }} />
+      <i className="block h-full" style={{ width: `${sf * 100}%`, background: "var(--macro-f)" }} />
+    </span>
+  );
+}
+
 export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) {
   const [sheetOpen, closeSheet] = useSheetClose(onClose);
   const t = useT();
@@ -39,10 +51,10 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const MEAL_LABELS: Record<string, string> = {
-    kahvalti: t.dashboard.breakfast,
-    ogle: t.dashboard.lunch,
-    aksam: t.dashboard.dinner,
-    ara_ogun: t.dashboard.snack,
+    kahvalti: t.addFood.breakfast,
+    ogle: t.addFood.lunch,
+    aksam: t.addFood.dinner,
+    ara_ogun: t.addFood.snack,
   };
 
   async function search() {
@@ -92,14 +104,14 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
     <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
       <SheetContent side="bottom" className="h-[85vh] flex flex-col">
         <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <Search className="h-4 w-4 text-primary" />
+          <div className="ml-cap">{MEAL_LABELS[mealType]}</div>
+          <SheetTitle className="flex items-center gap-2.5">
+            <Search className="h-5 w-5 text-ink" />
             {t.food.searchTitle}
-            <Badge variant="secondary" className="ml-1">{MEAL_LABELS[mealType]}</Badge>
           </SheetTitle>
         </SheetHeader>
 
-        <div className="flex gap-2 mt-2">
+        <div className="mx-auto mt-2 flex w-full max-w-2xl gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -108,27 +120,27 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && search()}
-              className="pl-9 rounded-xl"
+              className="pl-9"
               autoFocus
             />
           </div>
-          <Button onClick={search} disabled={loading || query.length < 2} className="rounded-xl bg-primary hover:bg-primary/90">
+          <Button onClick={search} disabled={loading || query.length < 2} >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t.food.searchBtn}
           </Button>
         </div>
 
         {/* Selected food detail */}
         {selected && (
-          <div className="bg-orange-50 dark:bg-orange-950/40 rounded-2xl p-4 space-y-3">
+          <div className="ml-panel mx-auto w-full max-w-2xl space-y-3 p-4">
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-semibold">{selected.label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="font-display text-[20px] leading-tight">{selected.label}</p>
+                <p className="ml-num mt-1 text-[12px] text-ink-2">
                   {Math.round(selected.calories * (parseFloat(portion) || 1))} kcal / {parseFloat(portion) || 1} {t.food.portion}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelected(null)}>
-                <X className="h-4 w-4 text-muted-foreground" />
+              <button type="button" onClick={() => setSelected(null)} aria-label={t.common.close} className="rounded-full p-1.5 text-ink-2 hover:bg-foreground/[0.06] hover:text-foreground">
+                <X className="h-4 w-4" />
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -138,13 +150,13 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
                 onChange={(e) => setPortion(e.target.value)}
                 min="0.25"
                 step="0.25"
-                className="w-20 rounded-xl text-center"
+                className="ml-num w-20 text-center"
               />
               <span className="text-sm text-muted-foreground">{t.food.portion}</span>
               <Button
                 onClick={addFood}
                 disabled={adding}
-                className="ml-auto bg-primary hover:bg-primary/90 rounded-xl"
+                className="ml-auto"
               >
                 {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4 mr-1" /> {t.food.addToMeal}</>}
               </Button>
@@ -153,28 +165,28 @@ export default function YemekAra({ mealType, date, onClose, onSuccess }: Props) 
         )}
 
         {/* Results */}
-        <div className="flex-1 overflow-y-auto space-y-1 mt-1">
+        <div className="mx-auto mt-1 w-full max-w-2xl flex-1 divide-y divide-rule-2 overflow-y-auto">
           {results.map((food) => (
             <button
               key={food.foodId}
               type="button"
               onClick={() => setSelected(food)}
-              className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-accent transition-colors text-left"
+              className="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-3 text-left transition-colors hover:bg-foreground/[0.04]"
             >
-              <div>
-                <p className="text-sm font-medium">{food.label}</p>
-                <p className="text-xs text-muted-foreground">
-                  P:{Math.round(food.protein || 0)}g · K:{Math.round(food.carbs || 0)}g · Y:{Math.round(food.fat || 0)}g
+              <div className="min-w-0">
+                <p className="truncate font-display text-[17px] leading-snug">{food.label}</p>
+                <p className="ml-num mt-0.5 text-[11px] text-ink-3">
+                  P {Math.round(food.protein || 0)} · K {Math.round(food.carbs || 0)} · Y {Math.round(food.fat || 0)} g
                 </p>
               </div>
-              <span className="flex items-center gap-1 text-sm font-semibold text-primary ml-3 shrink-0">
-                <Flame className="h-3.5 w-3.5" />
-                {Math.round(food.calories)}
+              <span className="flex shrink-0 flex-col items-end gap-1.5">
+                <span className="ml-num text-[16px] leading-none">{Math.round(food.calories)} <small className="text-[10.5px] text-ink-3">kcal</small></span>
+                <MacroBar p={food.protein || 0} c={food.carbs || 0} f={food.fat || 0} />
               </span>
             </button>
           ))}
           {results.length === 0 && !loading && query.length >= 2 && (
-            <p className="text-center text-muted-foreground text-sm py-8">{t.food.noResult}</p>
+            <p className="py-10 text-center font-display text-[18px] text-ink-3">{t.food.noResult}</p>
           )}
         </div>
       </SheetContent>

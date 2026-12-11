@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { blogPosts } from "@/lib/blog-posts";
 import { ArrowRight, Clock } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Logo from "@/components/brand/logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,69 +12,63 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 border-b border-border">
-        <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-          <p className="text-3xl mb-3">📖</p>
-          <h1 className="text-3xl font-black mb-3">MunchLens Blog</h1>
-          <p className="text-muted-foreground">
-            Beslenme, diyet ve sağlıklı yaşam hakkında bilimsel içerikler
-          </p>
-        </div>
+      <header className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between px-[18px] md:h-[72px] md:px-12">
+        <Logo />
+        <Link href="/giris" className="rounded-full bg-primary px-4 py-2 text-[13.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+          Ücretsiz Başla
+        </Link>
+      </header>
+
+      {/* Başlık */}
+      <div className="mx-auto max-w-[880px] px-[18px] pb-8 pt-8 md:px-12 md:pt-14">
+        <span className="ml-cap inline-flex items-center gap-2.5"><span className="ml-dot" />MunchLens Blog</span>
+        <h1 className="ml-display mt-4 text-[40px] leading-[1.02] md:text-[56px]">
+          Beslenme, diyet ve <span className="text-persimmon">sağlıklı yaşam</span>
+        </h1>
+        <p className="mt-4 max-w-[34em] text-[17px] text-ink-2">
+          Beslenme, diyet ve sağlıklı yaşam hakkında bilimsel içerikler
+        </p>
       </div>
 
-      {/* Articles */}
-      <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
-        {blogPosts.map((post) => (
-          <Link key={post.slug} href={`/blog/${post.slug}`}>
-            <Card className="hover:shadow-md transition-shadow cursor-pointer group">
-              <CardContent className="pt-5 pb-5">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-orange-100 dark:bg-orange-950 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
-                    {post.emoji}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <Badge variant="secondary" className="text-xs">
-                        {post.category}
-                      </Badge>
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        {post.readMinutes} dk
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(post.publishedAt).toLocaleDateString("tr-TR")}
-                      </span>
-                    </div>
-                    <h2 className="font-bold text-base group-hover:text-primary transition-colors">
-                      {post.title}
-                    </h2>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+      {/* Yazılar: numaralı dizin */}
+      <div className="mx-auto max-w-[880px] px-[18px] pb-10 md:px-12">
+        <div className="ml-panel overflow-hidden">
+          {blogPosts.map((post, i) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="group grid grid-cols-[44px_minmax(0,1fr)_auto] items-start gap-4 border-b border-rule-2 px-5 py-5 transition-colors last:border-b-0 hover:bg-foreground/[0.02] md:grid-cols-[64px_minmax(0,1fr)_auto] md:px-6"
+            >
+              <span className="ml-num pt-1.5 text-[12px] text-ink-3">{String(i + 1).padStart(3, "0")}</span>
+              <div className="min-w-0">
+                <div className="ml-num mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-2">
+                  <span className="uppercase tracking-[0.05em]">{post.category}</span>
+                  <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{post.readMinutes} dk</span>
+                  <span>{new Date(post.publishedAt).toLocaleDateString("tr-TR")}</span>
                 </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+                <h2 className="font-display text-[21px] leading-tight tracking-[-0.015em] transition-colors group-hover:text-persimmon md:text-[24px]">
+                  {post.title}
+                </h2>
+                <p className="mt-1.5 line-clamp-2 text-sm text-ink-2">{post.excerpt}</p>
+              </div>
+              <ArrowRight className="mt-2 h-4 w-4 shrink-0 text-ink-3 transition-colors group-hover:text-persimmon" />
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Footer CTA */}
-      <div className="max-w-3xl mx-auto px-4 pb-12">
-        <div className="bg-orange-50 dark:bg-orange-950/30 rounded-2xl p-6 text-center border border-orange-200 dark:border-orange-900">
-          <p className="text-lg font-bold mb-2">Beslenmenizi takip etmeye hazır mısınız?</p>
-          <p className="text-sm text-muted-foreground mb-4">
-            MunchLens ile fotoğrafla kalori sayın, AI ile haftalık plan yapın.
-          </p>
-          <Link
-            href="/giris"
-            className="inline-flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
-          >
-            Ücretsiz Başla <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+      <div className="mx-auto max-w-[880px] px-[18px] pb-16 text-center md:px-12">
+        <p className="ml-display text-[32px] leading-tight md:text-[40px]">Beslenmenizi takip etmeye hazır mısınız?</p>
+        <p className="mx-auto mt-3 max-w-[30em] text-[15px] text-ink-2">
+          MunchLens ile fotoğrafla kalori sayın, AI ile haftalık plan yapın.
+        </p>
+        <Link
+          href="/giris"
+          className="mt-6 inline-flex h-[52px] items-center gap-2 rounded-full bg-persimmon px-7 text-[15px] font-semibold text-white shadow-[0_6px_18px_-6px_color-mix(in_srgb,var(--persimmon)_60%,transparent)] transition-colors hover:bg-persimmon-ink"
+        >
+          Ücretsiz Başla <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </div>
   );
