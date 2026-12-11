@@ -59,7 +59,8 @@ export default function GirisPage() {
         <Logo />
         <LanguageSwitcher compact />
       </header>
-      <div className="mx-auto w-full max-w-[440px] px-[18px] pb-16 pt-6 md:pt-12">
+      <div className="mx-auto grid w-full max-w-[1080px] items-start gap-12 px-[18px] pb-16 pt-6 md:pt-12 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-16 lg:px-12">
+      <div className="mx-auto w-full max-w-[440px]">
         <div className="mb-7">
           <span className="ml-cap inline-flex items-center gap-2.5"><span className="ml-dot" />MunchLens</span>
           <p className="ml-display mt-3 text-[34px] leading-[1.05] md:text-[40px]">{t.auth.tagline}</p>
@@ -143,6 +144,11 @@ export default function GirisPage() {
           </CardContent>
           </SpringHeight>
         </Card>
+      </div>
+      {/* Geniş ekranda gerçek yemek fotoğrafı (süs). */}
+      <figure aria-hidden className="mt-[92px] hidden overflow-hidden rounded-[24px] bg-card p-2.5 shadow-[var(--sh-3)] ring-1 ring-[var(--panel-edge)] lg:block">
+        <img src="/photos/ogle-kasesi.webp" alt="" width={1400} height={934} decoding="async" className="block aspect-[1400/934] w-full rounded-[18px] object-cover" />
+      </figure>
       </div>
     </div>
   );

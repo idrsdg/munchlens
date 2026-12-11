@@ -47,51 +47,55 @@
   --shadow-soft: var(--sh-1);
 }
 
-/* ── Açık tema: sakin sıcak gri "specimen studio" ── */
+/* ── Açık tema: sakin, ferah sağlık uygulaması — çok açık sıcak gri zemin, beyaz kartlar, mürekkep yazı,
+   TEK vurgu persimmon (yalnız birincil düğme ve küçük vurgular). Makro paleti yalnız veride. ── */
 :root {
-  --background: #EDEBE6;
+  --background: #F7F6F3;
   --foreground: #15181D;
-  --card: #FAF9F6;
+  --card: #FFFFFF;
   --card-foreground: #15181D;
-  --popover: #FAF9F6;
+  --popover: #FFFFFF;
   --popover-foreground: #15181D;
   --primary: #15181D;
   --primary-foreground: #F6F4EF;
-  --secondary: #E5E2DB;
+  --secondary: #EFEDE8;
   --secondary-foreground: #15181D;
-  --muted: #E5E2DB;
+  --muted: #EFEDE8;
   /* Okunur ikincil metin (AA): ikinci mürekkep. Süs amaçlı sessiz gri ayrı: --ink-3. */
   --muted-foreground: #4B5058;
-  --accent: #E3E0D9;
+  --accent: #F0EEE9;
   --accent-foreground: #15181D;
   --destructive: #B3261E;
-  --border: #D8D4CB;
-  --input: #D8D4CB;
+  --border: #E4E1DA;
+  --input: #DCD8D0;
   --ring: #E0512B;
-  --radius: 0.875rem;
+  --radius: 1rem;
   /* @theme inline değişkenleri CSS'e yazılmaz; yardımcı sınıflar ve taban kurallar bu yığınları kullanır. */
   --ml-font-sans: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
-  --ml-font-display: var(--font-fraunces-l), var(--font-fraunces-x), Georgia, serif;
-  --ml-font-mono: var(--font-mono-l), var(--font-mono-x), ui-monospace, Menlo, monospace;
+  /* Başlıklar da temiz sans (Manrope); ölçülü serif (Fraunces) yalnız açılış başlığında (ml-serif). */
+  --ml-font-display: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
+  --ml-font-serif: var(--font-fraunces-l), var(--font-fraunces-x), Georgia, serif;
+  /* Sayılar ve küçük etiketler de aynı sans (tablo rakamları); ayrı mono yazı tipi yok. */
+  --ml-font-mono: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
 
   --persimmon: #E0512B;
   --persimmon-ink: #B83B19;
   --ink: #15181D;
   --ink-2: #4B5058;
   --ink-3: #868A90;
-  --rule: #D8D4CB;
-  --rule-2: #E3DFD7;
-  --surface-2: #F3F1EC;
+  --rule: #E4E1DA;
+  --rule-2: #EEEBE5;
+  --surface-2: #FAF9F7;
   --graphite: #2A2E34;
   --macro-p: #15181D;
   --macro-c: #8C939B;
   --macro-f: #E0512B;
   --success: #3F6B4E;
 
-  --sh-1: 0 1px 1px rgb(21 24 29 / 4%), 0 2px 6px rgb(21 24 29 / 5%);
-  --sh-2: 0 1px 1px rgb(21 24 29 / 4%), 0 6px 14px rgb(21 24 29 / 6%), 0 22px 44px -12px rgb(21 24 29 / 14%);
+  --sh-1: 0 1px 1px rgb(21 24 29 / 3%), 0 2px 6px rgb(21 24 29 / 4%);
+  --sh-2: 0 1px 1px rgb(21 24 29 / 3%), 0 4px 12px rgb(21 24 29 / 4%), 0 18px 40px -14px rgb(21 24 29 / 10%);
   --sh-3: 0 2px 2px rgb(21 24 29 / 4%), 0 12px 24px rgb(21 24 29 / 8%), 0 40px 80px -24px rgb(21 24 29 / 22%);
-  --panel-edge: rgb(21 24 29 / 8%);
+  --panel-edge: rgb(21 24 29 / 7%);
   --dial-panel: #F1EFEA;
   --dial-bezel-a: #F4F5F6;
   --dial-bezel-b: #C9CCD0;
@@ -168,9 +172,8 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--ml-font-display);
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: -0.02em;
-    font-variation-settings: "SOFT" 50, "WONK" 0;
   }
   /* İnce çizgi ikonlar (lucide): tek kalınlık. */
   svg.lucide { stroke-width: 1.5; }
@@ -182,13 +185,13 @@
 @utility ml-panel {
   background: var(--card);
   border: 1px solid var(--panel-edge);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--sh-2);
 }
 /* Mono büyük harf etiket (eyebrow / sütun başlığı). */
 @utility ml-cap {
   font-family: var(--ml-font-mono);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 11px;
   line-height: 1.2;
   letter-spacing: 0.06em;
@@ -198,12 +201,19 @@
 /* Mono sayı: sabit genişlikli rakamlar. */
 @utility ml-num {
   font-family: var(--ml-font-mono);
-  font-feature-settings: "tnum" 1, "zero" 0;
-  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
-/* Başlık yazısı (Fraunces). */
+/* Başlık yazısı (sans, yarı kalın). */
 @utility ml-display {
   font-family: var(--ml-font-display);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+/* Ölçülü serif: yalnız açılış başlığı. */
+@utility ml-serif {
+  font-family: var(--ml-font-serif);
   font-weight: 400;
   letter-spacing: -0.03em;
   font-variation-settings: "SOFT" 100, "WONK" 0;
@@ -234,7 +244,7 @@
   --spring-soft-ms: 900ms;
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   /* Buzlu cam: kart zemini, ince kenar ışığı, katmanlı gölge. */
-  --glass-bg: color-mix(in srgb, #FAF9F6 78%, transparent);
+  --glass-bg: color-mix(in srgb, #FFFFFF 80%, transparent);
   --glass-rim: rgb(255 255 255 / 70%);
   --glass-edge: rgb(21 24 29 / 10%);
   --glass-shadow: 0 1px 1px rgb(21 24 29 / 4%), 0 6px 14px rgb(21 24 29 / 6%), 0 22px 44px -12px rgb(21 24 29 / 14%);
@@ -334,3 +344,49 @@
 .ml-menu { transform-origin: top right; animation: ml-pop-in var(--spring-ui-ms) var(--spring-ui) both, ml-fade-in 140ms ease-out both; }
 .ml-menu-up { transform-origin: bottom right; }
 @media (prefers-reduced-motion: reduce) { .ml-menu { animation: none !important; } }
+
+/* ── Açılış fotoğrafı: küçük, kesin not çipleri (kılavuz çizgili) sırayla gelir; toplam bir kez sayar. ──
+   Görünür olunca kök [data-in] alır; o zamana kadar çipler gizli. Hareket azaltılmışsa son hâl sabit. */
+.ml-chip { position: absolute; width: 0; height: 0; z-index: 2; list-style: none; pointer-events: none; }
+.ml-chip-dot {
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--persimmon); box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgb(21 24 29 / 30%);
+}
+.ml-chip-line { position: absolute; background: rgb(255 255 255 / 92%); box-shadow: 0 1px 2px rgb(21 24 29 / 25%); }
+.ml-chip-box {
+  position: absolute; white-space: nowrap; background: rgb(255 255 255 / 96%); color: #15181D;
+  border-radius: 10px; padding: 6px 10px 6px; box-shadow: 0 1px 1px rgb(21 24 29 / 6%), 0 8px 20px -6px rgb(21 24 29 / 28%);
+  font-family: var(--ml-font-sans); font-size: 12.5px; line-height: 1.25; font-weight: 600;
+}
+.ml-chip-box small { display: block; font-size: 11px; font-weight: 500; color: #4B5058; }
+.ml-chip-box small b { font-weight: 700; color: #15181D; font-variant-numeric: tabular-nums; }
+.ml-chip[data-side="l"] .ml-chip-line { right: 5px; top: -0.5px; width: 26px; height: 1px; transform-origin: right center; }
+.ml-chip[data-side="l"] .ml-chip-box { right: 31px; top: 0; translate: 0 -50%; }
+.ml-chip[data-side="r"] .ml-chip-line { left: 5px; top: -0.5px; width: 26px; height: 1px; transform-origin: left center; }
+.ml-chip[data-side="r"] .ml-chip-box { left: 31px; top: 0; translate: 0 -50%; }
+.ml-chip[data-side="d"] .ml-chip-line { left: -0.5px; top: 5px; width: 1px; height: 22px; transform-origin: center top; }
+.ml-chip[data-side="d"] .ml-chip-box { left: 0; top: 27px; translate: -50% 0; }
+@media (max-width: 639px) {
+  .ml-chip-box { font-size: 11px; padding: 4px 8px; border-radius: 8px; }
+  .ml-chip-box small { font-size: 10px; }
+  .ml-chip-note { display: none; }
+  .ml-chip[data-side="l"] .ml-chip-line, .ml-chip[data-side="r"] .ml-chip-line { width: 16px; }
+  .ml-chip[data-side="l"] .ml-chip-box { right: 21px; }
+  .ml-chip[data-side="r"] .ml-chip-box { left: 21px; }
+  .ml-chip[data-side="d"] .ml-chip-line { height: 14px; }
+  .ml-chip[data-side="d"] .ml-chip-box { top: 19px; }
+}
+.ml-photo-hero[data-armed] .ml-chip > *, .ml-photo-hero[data-armed] .ml-hero-sum, .ml-photo-hero[data-armed] .ml-hero-status { opacity: 0; }
+.ml-photo-hero[data-in] .ml-chip-dot { animation: ml-chip-dot 420ms var(--spring-ui) both; animation-delay: var(--d); }
+.ml-photo-hero[data-in] .ml-chip-line { animation: ml-chip-line 320ms ease-out both; animation-delay: calc(var(--d) + 120ms); }
+.ml-photo-hero[data-in] .ml-chip-box { animation: ml-chip-box 520ms var(--spring-ui) both; animation-delay: calc(var(--d) + 220ms); }
+.ml-photo-hero[data-in] .ml-hero-status { animation: ml-chip-fade 400ms ease-out 250ms both; }
+.ml-photo-hero[data-in] .ml-hero-sum { animation: ml-chip-rise 700ms var(--spring-ui) 1500ms both; }
+@keyframes ml-chip-dot { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes ml-chip-line { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes ml-chip-box { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ml-chip-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ml-chip-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ml-photo-hero .ml-chip > *, .ml-photo-hero .ml-hero-sum, .ml-photo-hero .ml-hero-status { animation: none !important; opacity: 1 !important; }
+}
