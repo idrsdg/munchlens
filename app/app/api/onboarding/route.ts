@@ -19,6 +19,8 @@ const OnboardingSchema = z.object({
   proteinGoalG: z.number().int().min(0).max(500),
   carbGoalG: z.number().int().min(0).max(1000),
   fatGoalG: z.number().int().min(0).max(500),
+  // Sağlık verisi için açık rıza (KVKK m. 6): işaretlenmeden profil kaydedilmez.
+  healthConsent: z.literal(true),
 });
 
 export async function POST(req: NextRequest) {

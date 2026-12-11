@@ -134,13 +134,21 @@ export default function GirisPage() {
               )}
             </div>
 
-            <p className="text-center text-xs text-ink-2">
-              {t.auth.termsText}{" "}
-              <Link href="/gizlilik" className="underline">{t.auth.privacy}</Link>
-              {" "}{t.auth.termsAnd}{" "}
-              <Link href="/kosullar" className="underline">{t.auth.terms}</Link>
-              {t.auth.termsAccept}
-            </p>
+            {/* Kayıtta: koşullar + gizlilik metni okundu bilgisi; girişte yalnız iki bağlantı. */}
+            {mode === "kayit" ? (
+              <p className="text-center text-xs text-ink-2">
+                {t.auth.termsText}{" "}
+                <Link href="/kosullar" className="underline">{t.auth.terms}</Link>
+                {t.auth.termsAnd}
+                <Link href="/gizlilik" className="underline">{t.auth.privacy}</Link>
+                {t.auth.termsAccept}
+              </p>
+            ) : (
+              <p className="flex justify-center gap-4 text-xs text-ink-2">
+                <Link href="/kosullar" className="underline">{t.auth.terms}</Link>
+                <Link href="/gizlilik" className="underline">{t.auth.privacy}</Link>
+              </p>
+            )}
           </CardContent>
           </SpringHeight>
         </Card>

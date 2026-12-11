@@ -19,6 +19,9 @@ export const authConfig: NextAuthConfig = {
         nextUrl.pathname === "/" ||
         nextUrl.pathname === "/ust-paket" ||
         nextUrl.pathname === "/fiyatlar" ||
+        // Yasal metinler oturumsuz da okunur (alt bilgi + kayıt ekranı bağlantıları).
+        nextUrl.pathname === "/gizlilik" ||
+        nextUrl.pathname === "/kosullar" ||
         // Geliştirme önizlemesi (örnek veriyle sayfalar): üretimde sayfa 404 verir.
         (process.env.NODE_ENV !== "production" && nextUrl.pathname.startsWith("/dev/"));
 

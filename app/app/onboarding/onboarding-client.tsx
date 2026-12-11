@@ -14,6 +14,7 @@ import Logo from "@/components/brand/logo";
 import { useT } from "@/lib/i18n/context";
 import PressButton from "@/components/motion/press-button";
 import { Progress } from "@/components/ui/progress";
+import Link from "next/link";
 
 // --- Types ---
 type GoalType = "ver" | "kor" | "al";
@@ -312,7 +313,7 @@ function StepDiet({ data, onChange }: { data: FormData; onChange: (k: keyof Form
 }
 
 // ─── STEP 5: Summary ──────────────────────────────────────────────────────────
-function StepSummary({ data }: { data: FormData }) {
+function StepSummary({ data, consent, onConsent }: { data: FormData; consent: boolean; onConsent: (v: boolean) => void }) {
   const t = useT();
   const macros = calcMacros(data);
   if (!macros) return null;
@@ -387,6 +388,21 @@ function StepSummary({ data }: { data: FormData }) {
       </div>
 
       <Note icon={Lightbulb}>{tip}</Note>
+
+      {/* KVKK m. 6: sağlık verisi için ayrı, işaretsiz başlayan açık rıza. İşaretlenmeden profil kaydedilmez. */}
+      <label className="flex cursor-pointer items-start gap-3 rounded-[12px] bg-card px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--panel-edge)]">
+        <input
+          type="checkbox"
+          name="healthConsent"
+          checked={consent}
+          onChange={(e) => onConsent(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--foreground)]"
+        />
+        <span className="text-xs leading-relaxed text-ink-2">
+          {t.onboarding.healthConsent}{" "}
+          <Link href="/gizlilik" target="_blank" className="underline">{t.onboarding.healthConsentMore}</Link>
+        </span>
+      </label>
     </div>
   );
 }
@@ -397,6 +413,7 @@ export default function OnboardingClient() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [healthConsent, setHealthConsent] = useState(false);
   const [data, setData] = useState<FormData>({
     goalType: null,
     gender: null,
@@ -436,6 +453,7 @@ export default function OnboardingClient() {
   async function handleFinish() {
     const macros = calcMacros(data);
     if (!macros) { toast.error(t.onboarding.fillAll); return; }
+    if (!healthConsent) { toast.error(t.onboarding.healthConsentRequired); return; }
     setSubmitting(true);
     try {
       const res = await fetch("/api/onboarding", {
@@ -455,6 +473,7 @@ export default function OnboardingClient() {
           proteinGoalG: macros.protein,
           carbGoalG: macros.carbs,
           fatGoalG: macros.fat,
+          healthConsent: true,
         }),
       });
       if (!res.ok) throw new Error((await res.json()).error);
@@ -497,7 +516,7 @@ export default function OnboardingClient() {
             {step === 1 && <StepPersonal data={data} onChange={update} />}
             {step === 2 && <StepTarget data={data} onChange={update} />}
             {step === 3 && <StepDiet data={data} onChange={update} />}
-            {step === 4 && <StepSummary data={data} />}
+            {step === 4 && <StepSummary data={data} consent={healthConsent} onConsent={setHealthConsent} />}
           </div>
         </div>
 
@@ -513,7 +532,7 @@ export default function OnboardingClient() {
                 {t.common.continue} <ChevronRight className="h-5 w-5" />
               </Button>
             ) : (
-              <Button variant="accent" size="lg" className="flex-1" disabled={submitting} onClick={handleFinish}>
+              <Button variant="accent" size="lg" className="flex-1" disabled={submitting || !healthConsent} onClick={handleFinish}>
                 {submitting ? t.common.saving : t.onboarding.start}
               </Button>
             )}
