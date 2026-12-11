@@ -39,8 +39,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" suppressHydrationWarning>
-      <body className={`${fontVariables} antialiased`}>
+    <html lang="tr" suppressHydrationWarning className={fontVariables}>
+      <body className="antialiased">
         <Providers>
           {children}
           <Toaster richColors position="top-center" />

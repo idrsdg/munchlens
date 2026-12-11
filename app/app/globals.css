@@ -39,9 +39,9 @@
   --radius-xl: calc(var(--radius) + 2px);
   --radius-2xl: calc(var(--radius) + 4px);
   --radius-3xl: calc(var(--radius) + 8px);
-  --font-sans: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-fraunces-l), var(--font-fraunces-x), Georgia, serif;
-  --font-mono: var(--font-mono-l), var(--font-mono-x), ui-monospace, Menlo, monospace;
+  --font-sans: var(--ml-font-sans);
+  --font-display: var(--ml-font-display);
+  --font-mono: var(--ml-font-mono);
   --shadow-panel: var(--sh-2);
   --shadow-lift: var(--sh-3);
   --shadow-soft: var(--sh-1);
@@ -69,6 +69,10 @@
   --input: #D8D4CB;
   --ring: #E0512B;
   --radius: 0.875rem;
+  /* @theme inline değişkenleri CSS'e yazılmaz; yardımcı sınıflar ve taban kurallar bu yığınları kullanır. */
+  --ml-font-sans: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
+  --ml-font-display: var(--font-fraunces-l), var(--font-fraunces-x), Georgia, serif;
+  --ml-font-mono: var(--font-mono-l), var(--font-mono-x), ui-monospace, Menlo, monospace;
 
   --persimmon: #E0512B;
   --persimmon-ink: #B83B19;
@@ -157,13 +161,13 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-sans);
+    font-family: var(--ml-font-sans);
     font-size: 15px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--ml-font-display);
     font-weight: 400;
     letter-spacing: -0.02em;
     font-variation-settings: "SOFT" 50, "WONK" 0;
@@ -183,7 +187,7 @@
 }
 /* Mono büyük harf etiket (eyebrow / sütun başlığı). */
 @utility ml-cap {
-  font-family: var(--font-mono);
+  font-family: var(--ml-font-mono);
   font-weight: 500;
   font-size: 11px;
   line-height: 1.2;
@@ -193,13 +197,13 @@
 }
 /* Mono sayı: sabit genişlikli rakamlar. */
 @utility ml-num {
-  font-family: var(--font-mono);
+  font-family: var(--ml-font-mono);
   font-feature-settings: "tnum" 1, "zero" 0;
   letter-spacing: -0.02em;
 }
 /* Başlık yazısı (Fraunces). */
 @utility ml-display {
-  font-family: var(--font-display);
+  font-family: var(--ml-font-display);
   font-weight: 400;
   letter-spacing: -0.03em;
   font-variation-settings: "SOFT" 100, "WONK" 0;
