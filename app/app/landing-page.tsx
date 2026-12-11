@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import LanguageSwitcher from "@/components/language-switcher";
 import Reveal from "@/components/motion/reveal";
-import SpringNumber from "@/components/motion/spring-number";
 import { usePress } from "@/components/motion/press";
 import Logo from "@/components/brand/logo";
 import SpecimenHero from "@/components/landing/specimen-hero";
@@ -135,10 +134,6 @@ export default function LandingPage() {
               <Button asChild size="lg" variant="outline"><Link href="/giris">{L.heroCtaSecondary}</Link></Button>
             </div>
             <Trust className="mt-[26px]" items={[L.trustFree, L.trustNoCard, L.trustSetup]} />
-            <div className="mt-6 flex max-w-[28em] items-baseline gap-2.5 border-t border-rule pt-5 text-[14px] text-ink-2 md:mt-[34px]">
-              <b className="ml-num text-[24px] font-medium leading-none text-foreground">2.000+</b>
-              <span>{L.socialProof}</span>
-            </div>
           </div>
           <SpecimenHero
             locale={t.dateLocale}
@@ -147,27 +142,6 @@ export default function LandingPage() {
               total: L.trayTotal, p: L.macroAbbrP, c: L.macroAbbrC, f: L.macroAbbrF, foods: L.trayFoods,
             }}
           />
-        </Wrap>
-      </section>
-
-      {/* İstatistikler (değerler sahibinin kararına kadar aynı; yalnız yerleşim): masaüstünde 4, ortada ve telefonda 2 sütun. */}
-      <section>
-        <Wrap>
-          <div className="ml-panel grid grid-cols-2 overflow-hidden lg:grid-cols-4">
-            {[
-              { label: L.statUsers, to: 2000000, suffix: "+" },
-              { label: L.statMeals, to: 50000000, suffix: "+" },
-              { label: L.statLost, to: 500000, suffix: "+ kg" },
-              { label: L.statSatisfaction, to: 98, suffix: "%" },
-            ].map(({ label, to, suffix }, i) => (
-              <div key={label} className={cn("min-w-0 px-[18px] py-5 md:px-7 md:py-7", i % 2 === 1 && "border-l border-rule-2", i >= 2 && "border-t border-rule-2 lg:border-t-0", i === 2 && "lg:border-l")}>
-                <div className="ml-num whitespace-nowrap text-[22px] font-normal leading-none tracking-[-0.04em] sm:text-[28px] xl:text-[34px]">
-                  <SpringNumber to={to} suffix={suffix} locale={t.dateLocale} />
-                </div>
-                <div className="ml-cap mt-3 text-ink-3">{label}</div>
-              </div>
-            ))}
-          </div>
         </Wrap>
       </section>
 
@@ -280,27 +254,6 @@ export default function LandingPage() {
                 <h3 className="mb-2 text-[26px] tracking-[-0.015em]">{h.title}</h3>
                 <p className="mb-4 text-ink-2">{h.desc}</p>
                 <span className="inline-block rounded-full bg-foreground/[0.06] px-2.5 py-[7px] font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-2">{h.tag}</span>
-              </Panel>
-            ))}
-          </div>
-        </Wrap>
-      </section>
-
-      {/* 05 · Yorumlar */}
-      <section className="py-[72px] md:py-28">
-        <Wrap>
-          <SecHead no="05" label={L.testimonialBadge} title={L.testimonialTitle} />
-          <div className="grid gap-3 md:grid-cols-3 md:gap-[18px]">
-            {L.testimonials.map((tm, i) => (
-              <Panel key={tm.name} order={i} className="flex flex-col p-7">
-                <blockquote className="mb-[26px] flex-1 font-display text-[21px] leading-[1.42] tracking-[-0.01em]">“{tm.text}”</blockquote>
-                <div className="flex items-center justify-between text-[14px]">
-                  <span>
-                    <b className="block font-semibold">{tm.name}</b>
-                    <small className="font-mono text-[11px] text-ink-3" aria-label="5/5">★★★★★</small>
-                  </span>
-                  <span className="rounded-full bg-foreground/[0.06] px-2.5 py-[7px] font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-ink-2">{tm.goal}</span>
-                </div>
               </Panel>
             ))}
           </div>
