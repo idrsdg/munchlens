@@ -1,26 +1,18 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, useSheetClose } from "@/components/ui/sheet";
-import { Camera, X, Check, Loader2, Sparkles } from "lucide-react";
+import { Camera, X, Loader2, ArrowRight, Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import MealScan from "@/components/motion/meal-scan";
 import { usePress } from "@/components/motion/press";
+import SpecimenScan, { type ScanFoodItem } from "@/components/analysis/specimen-scan";
+import Dials from "@/components/instrument/dials";
+import { createSpringSystem } from "@/lib/motion/spring";
 
-interface DetectedFood {
-  name: string;
-  portionDescription: string;
-  portionGrams: number;
-  calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
-  confidence: number;
-}
+type DetectedFood = ScanFoodItem;
 
 interface Props {
   mealType: string;
@@ -29,47 +21,23 @@ interface Props {
   onSuccess: () => void;
 }
 
-/** Tespit edilen yemek satırı: gerçek düğme (aria-pressed), basma ezilmesi; karo halkaya varınca belirir. */
-function FoodRow({ food, on, arrived, onToggle }: { food: DetectedFood; on: boolean; arrived: boolean; onToggle: () => void }) {
-  const press = usePress<HTMLButtonElement>(0.5);
-  return (
-    <button
-      ref={press}
-      type="button"
-      aria-pressed={on}
-      onClick={onToggle}
-      data-in={arrived || undefined}
-      className={cn(
-        "ml-rise w-full rounded-xl border bg-card px-4 py-3 text-left transition-[background-color,border-color,opacity] duration-200",
-        on ? "border-primary/60 bg-primary/5 dark:bg-primary/10" : "border-border opacity-60",
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-sm truncate">{food.name}</span>
-            <Badge
-              variant="outline"
-              className={`text-xs ${food.confidence > 0.8 ? "border-green-400 text-green-600 dark:text-green-400" : "border-yellow-400 text-yellow-600 dark:text-yellow-400"}`}
-            >
-              {Math.round(food.confidence * 100)}%
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{food.portionDescription}</p>
-          <div className="flex gap-3 mt-1.5 text-xs text-muted-foreground">
-            <span>P: {food.protein}g</span>
-            <span>K: {food.carbs}g</span>
-            <span>Y: {food.fat}g</span>
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <span className="font-bold text-primary tabular-nums">{Math.round(food.calories)}</span>
-          <span className="text-xs text-muted-foreground block">kcal</span>
-          <Check className={cn("ml-auto mt-1 h-4 w-4 text-primary transition-opacity", on ? "opacity-100" : "opacity-0")} />
-        </div>
-      </div>
-    </button>
-  );
+type Goals = { kcal: number; p: number; c: number; f: number };
+/** Kullanıcı hedefi okunamazsa (çevrimdışı, önizleme) genel başvuru değerleri. */
+const DEFAULT_GOALS: Goals = { kcal: 2000, p: 150, c: 200, f: 65 };
+
+/** Kalori sayacı: kritik sönümlü yayla sayar (hedefi geçmez); hareket azaltılmışsa anında. */
+function KcalCount({ value, play, locale }: { value: number; play: boolean; locale: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const m = useRef<{ set: (v: number) => void } | null>(null);
+  useLayoutEffect(() => {
+    const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    const sys = createSpringSystem({ onFrame: () => { if (ref.current) ref.current.textContent = nf.format(Math.max(0, sys.value(s))); } });
+    const s = sys.add(0, { stiffness: 90, damping: 19 }, 0.5);
+    m.current = { set: (v) => sys.set(s, v) };
+    return () => { sys.stop(); m.current = null; };
+  }, [locale]);
+  useLayoutEffect(() => { if (play) m.current?.set(value); }, [value, play]);
+  return <span ref={ref} className="ml-num">0</span>;
 }
 
 export default function FotografYukle({ mealType, date, onClose, onSuccess }: Props) {
@@ -81,9 +49,10 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
   const [analyzing, setAnalyzing] = useState(false);
   const [detected, setDetected] = useState<DetectedFood[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [arrived, setArrived] = useState<Set<number>>(new Set());
+  const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [goals, setGoals] = useState<Goals>(DEFAULT_GOALS);
   // Günlük ücretsiz hak (sunucu sayar; burada yalnız gösterilir). null = bilinmiyor → hiçbir şey gösterme.
   const [remaining, setRemaining] = useState<number | null>(null);
   const limitReached = remaining === 0;
@@ -93,6 +62,14 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
     fetch("/api/ai/fotograf-analiz")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (live && d && typeof d.remaining === "number") setRemaining(d.remaining); })
+      .catch(() => {});
+    // Kadran ölçekleri için kullanıcının günlük hedefleri (okunamazsa başvuru değerleri kalır).
+    fetch("/api/kullanici")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => {
+        if (!live || !u || typeof u.dailyCalorieGoal !== "number") return;
+        setGoals({ kcal: u.dailyCalorieGoal || 2000, p: u.proteinGoalG || 150, c: u.carbGoalG || 200, f: u.fatGoalG || 65 });
+      })
       .catch(() => {});
     return () => { live = false; };
   }, []);
@@ -104,12 +81,16 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
     ara_ogun: t.dashboard.snack,
   };
 
+  function reset() {
+    setDetected([]);
+    setReady(false);
+  }
+
   function handleFile(file: File) {
     const reader = new FileReader();
     reader.onload = (e) => {
       setPreview(e.target?.result as string);
-      setDetected([]);
-      setArrived(new Set());
+      reset();
     };
     reader.readAsDataURL(file);
   }
@@ -140,7 +121,7 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
       }
       if (typeof data.remaining === "number") setRemaining(data.remaining);
 
-      setArrived(new Set());
+      setReady(false);
       setDetected(data.foods || []);
       setSelected(new Set((data.foods || []).map((_: unknown, i: number) => i)));
     } catch {
@@ -191,139 +172,154 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
     setSelected(next);
   }
 
-  const allArrived = detected.length > 0 && arrived.size >= detected.length;
+  const chosen = detected.filter((_, i) => selected.has(i));
+  const tot = chosen.reduce((a, f) => ({ kcal: a.kcal + f.calories, p: a.p + f.protein, c: a.c + f.carbs, f: a.f + f.fat }), { kcal: 0, p: 0, c: 0, f: 0 });
+  const has = detected.length > 0;
+  const nf0 = new Intl.NumberFormat(t.dateLocale, { maximumFractionDigits: 0 });
+  const status = analyzing || (has && !ready);
 
   return (
     <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
-      <SheetContent side="bottom" className="h-[90vh] overflow-y-auto rounded-t-3xl">
-        <div className="mx-auto w-full max-w-xl">
-          <SheetHeader>
-            <SheetTitle>{t.photo.title} — {MEAL_LABELS[mealType]}</SheetTitle>
+      <SheetContent side="bottom" className="h-[92vh] overflow-y-auto rounded-t-[22px] px-[18px] md:px-8">
+        <div className={cn("mx-auto w-full", preview ? "max-w-[1180px]" : "max-w-xl")}>
+          <SheetHeader className="text-left">
+            <div className="ml-cap">{t.photo.title} · {MEAL_LABELS[mealType]}</div>
+            <div className="flex items-end justify-between gap-4">
+              <SheetTitle className="ml-display text-[32px] leading-none md:text-[40px]">
+                {has ? <>{t.photo.detected} <span className="text-ink-3">· {detected.length}</span></> : t.photo.selectPhoto}
+              </SheetTitle>
+              {(analyzing || has) && (
+                <span role="status" className="mb-1 inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-ink-2">
+                  <i className={cn("inline-block h-1.5 w-1.5 rounded-full", status ? "ml-dot" : "bg-ink")} />
+                  {status ? t.landing.aiStepAnalyzing : t.landing.aiStepReady}
+                </span>
+              )}
+            </div>
           </SheetHeader>
 
-          <div className="mt-4 space-y-4">
-            {/* Photo selector */}
-            {!preview ? (
-              <button
-                ref={pickPress}
-                type="button"
-                className="block w-full border-2 border-dashed border-border rounded-2xl p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Camera className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
-                <p className="font-medium text-foreground">{t.photo.selectPhoto}</p>
-                <p className="text-sm text-muted-foreground mt-1">{t.photo.fromGallery}</p>
-              </button>
-            ) : (
-              <MealScan
-                photo={preview}
-                alt={t.photo.title}
-                foods={detected.length > 0 ? detected : null}
-                selected={selected}
-                labels={{ protein: t.dashboard.protein, carbs: t.dashboard.carbs, fat: t.dashboard.fat, kcal: t.common.kcal, ring: t.photo.macroRing }}
-                onArrive={(i) => setArrived((prev) => new Set(prev).add(i))}
-              >
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="absolute top-2 right-2 ml-glass text-foreground hover:bg-white/40"
-                  aria-label={t.common.close}
-                  onClick={() => { setPreview(null); setDetected([]); setArrived(new Set()); }}
+          <div className={cn("mt-6 grid items-start gap-6", has && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
+            <div className="space-y-4">
+              {!preview ? (
+                <button
+                  ref={pickPress}
+                  type="button"
+                  className="block w-full rounded-[14px] border border-dashed border-foreground/25 bg-card/60 p-10 text-center transition-colors hover:border-foreground/60"
+                  onClick={() => fileRef.current?.click()}
                 >
-                  <X className="h-4 w-4" />
-                </Button>
-              </MealScan>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-            />
-
-            {/* Hak doldu: sakin bir kart + fiyatsız üst paket bağlantısı */}
-            {limitReached && detected.length === 0 && (
-              <div data-in className="ml-rise rounded-2xl border border-orange-200 dark:border-orange-900 bg-orange-50 dark:bg-orange-950/40 p-4 text-center" role="status">
-                <p className="font-semibold text-orange-800 dark:text-orange-300">{t.photo.limitTitle}</p>
-                <p className="text-sm text-orange-700/80 dark:text-orange-300/80 mt-1">{t.photo.limitDesc}</p>
-                <Button asChild className="mt-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white gap-1.5">
-                  <Link href="/ust-paket"><Sparkles className="h-4 w-4" />{t.photo.upgradeCta}</Link>
-                </Button>
-              </div>
-            )}
-
-            {/* Analyze button */}
-            {preview && detected.length === 0 && !limitReached && (
-              <Button
-                data-ml-analyze
-                className="w-full bg-orange-500 hover:bg-orange-600"
-                onClick={analyzePhoto}
-                disabled={analyzing}
-              >
-                {analyzing ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t.photo.analyzing}
-                  </>
-                ) : (
-                  <>
-                    <Camera className="mr-2 h-4 w-4" />
-                    {t.photo.analyzeBtn}
-                  </>
-                )}
-              </Button>
-            )}
-
-            {/* Kalan hak: analiz düğmesinin altında küçük, sessiz satır */}
-            {remaining !== null && remaining > 0 && detected.length === 0 && (
-              <p className="text-center text-xs text-muted-foreground tabular-nums">
-                {remaining === 1 ? t.photo.quotaLeftOne : t.photo.quotaLeft.replace("{n}", String(remaining))}
-              </p>
-            )}
-
-            {/* Error message */}
-            {error && (
-              <div className="bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300 text-sm p-3 rounded-lg">{error}</div>
-            )}
-
-            {/* Detected foods — each row appears as its tile lands in the ring */}
-            {detected.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-medium">{t.photo.detected}</h3>
-                  <span className="text-xs text-muted-foreground">{t.photo.tapToToggle}</span>
-                </div>
-
-                {detected.map((food, i) => (
-                  <FoodRow key={i} food={food} on={selected.has(i)} arrived={arrived.has(i)} onToggle={() => toggle(i)} />
-                ))}
-
-                {/* Total */}
-                <div data-in={allArrived || undefined} className="ml-rise bg-muted/60 rounded-lg p-3 flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">
-                    {selected.size} {t.photo.selectedCount}
+                  <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-[12px] bg-background shadow-[inset_0_0_0_1px_var(--panel-edge)]">
+                    <Camera className="h-6 w-6" />
                   </span>
-                  <span className="font-bold tabular-nums">
-                    {Math.round(
-                      detected.filter((_, i) => selected.has(i)).reduce((s, f) => s + f.calories, 0)
-                    )} kcal
-                  </span>
-                </div>
-
-                <Button
-                  className="w-full bg-orange-500 hover:bg-orange-600"
-                  disabled={selected.size === 0 || saving}
-                  onClick={saveSelected}
+                  <span className="block font-display text-[22px]">{t.photo.selectPhoto}</span>
+                  <span className="mt-1 block text-sm text-ink-2">{t.photo.fromGallery}</span>
+                </button>
+              ) : (
+                <SpecimenScan
+                  photo={preview}
+                  alt={t.photo.photoAlt}
+                  foods={has ? detected : null}
+                  scanning={analyzing}
+                  selected={selected}
+                  onToggle={toggle}
+                  onDone={() => setReady(true)}
+                  locale={t.dateLocale}
+                  macroAbbr={{ p: t.landing.macroAbbrP, c: t.landing.macroAbbrC, f: t.landing.macroAbbrF }}
                 >
-                  {saving ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t.common.saving}</>
-                  ) : (
-                    <><Check className="mr-2 h-4 w-4" /> {selected.size} {t.photo.saveSelected}</>
-                  )}
+                  <Button
+                    size="icon"
+                    variant="secondary"
+                    className="ml-glass absolute right-2.5 top-2.5 h-9 w-9 text-foreground"
+                    aria-label={t.photo.removePhoto}
+                    onClick={() => { setPreview(null); reset(); }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </SpecimenScan>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+              />
+              {has && (
+                <div className="flex justify-between font-mono text-[11px] text-ink-3">
+                  <span>{t.photo.tapToToggle} · {t.photo.portionNote}</span>
+                </div>
+              )}
+
+              {/* Hak doldu: sakin bir kart + fiyatsız üst paket bağlantısı */}
+              {limitReached && !has && (
+                <div data-in className="ml-rise ml-panel p-6" role="status">
+                  <div className="ml-cap text-ink-3">{t.photo.quotaLeft.replace("{n}", "0")}</div>
+                  <p className="mt-2 font-display text-[24px] leading-tight">{t.photo.limitTitle}</p>
+                  <p className="mt-1 text-[15px] text-ink-2">{t.photo.limitDesc}</p>
+                  <Button asChild variant="accent" className="mt-4">
+                    <Link href="/ust-paket"><Sparkles />{t.photo.upgradeCta} <ArrowRight /></Link>
+                  </Button>
+                </div>
+              )}
+
+              {preview && !has && !limitReached && (
+                <Button data-ml-analyze size="lg" className="w-full" onClick={analyzePhoto} disabled={analyzing}>
+                  {analyzing ? <><Loader2 className="animate-spin" />{t.photo.analyzing}</> : <><Camera />{t.photo.analyzeBtn}</>}
                 </Button>
-              </div>
+              )}
+
+              {/* Kalan hak: sessiz mono satır + iki yuva */}
+              {remaining !== null && remaining > 0 && !has && (
+                <p className="flex items-center justify-center gap-2 font-mono text-[12px] text-ink-2">
+                  <span aria-hidden className="inline-flex gap-[3px]">
+                    {[0, 1].map((k) => <i key={k} className={cn("block h-3.5 w-1.5 rounded-[2px] border border-ink", k >= remaining && "bg-ink")} />)}
+                  </span>
+                  {remaining === 1 ? t.photo.quotaLeftOne : t.photo.quotaLeft.replace("{n}", String(remaining))}
+                </p>
+              )}
+
+              {error && (
+                <div role="alert" className="rounded-[10px] border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>
+              )}
+            </div>
+
+            {/* Okuma paneli: önce kalori sayar, sonra kadranlar döner (etiketler damgalanınca). */}
+            {has && (
+              <aside data-in={ready || undefined} className="ml-rise grid gap-3.5">
+                <div className="ml-panel overflow-hidden">
+                  <div className="px-5 pb-[18px] pt-4">
+                    <div className="ml-cap mb-3 text-ink-3">{t.photo.mealTotal}</div>
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-[60px] font-normal leading-[0.9] tracking-[-0.05em]"><KcalCount value={tot.kcal} play={ready} locale={t.dateLocale} /></span>
+                      <span className="font-display text-[18px] text-ink-2">kcal</span>
+                    </div>
+                    <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-rule-2">
+                      <i className="block h-full rounded-full bg-ink transition-[width] duration-700 ease-out" style={{ width: ready ? `${Math.min(100, (tot.kcal / goals.kcal) * 100)}%` : 0 }} />
+                    </div>
+                    <div className="mt-3 flex justify-between font-mono text-[11px] text-ink-3">
+                      <span>{t.photo.dailyShare.replace("{n}", nf0.format((tot.kcal / goals.kcal) * 100))}</span>
+                      <span>{t.photo.goalShort.replace("{n}", nf0.format(goals.kcal))}</span>
+                    </div>
+                  </div>
+                  <div className="border-t border-rule-2 px-3 pb-4 pt-3">
+                    <Dials
+                      play={ready}
+                      delay={0.15}
+                      locale={t.dateLocale}
+                      goalWord={t.photo.goalWord}
+                      items={[
+                        { key: "p", label: t.dashboard.protein, unit: "g", value: tot.p, goal: goals.p },
+                        { key: "c", label: t.dashboard.carbs, unit: "g", value: tot.c, goal: goals.c },
+                        { key: "f", label: t.dashboard.fat, unit: "g", value: tot.f, goal: goals.f },
+                      ]}
+                    />
+                  </div>
+                </div>
+                <Button size="lg" className="w-full" disabled={selected.size === 0 || saving} onClick={saveSelected}>
+                  {saving ? <><Loader2 className="animate-spin" /> {t.common.saving}</> : <>{t.photo.saveSelected} <ArrowRight /></>}
+                </Button>
+                <Button variant="outline" className="w-full" onClick={closeSheet}>{t.common.cancel}</Button>
+                <p className="font-mono text-[11px] text-ink-3">{selected.size} {t.photo.selectedCount}</p>
+              </aside>
             )}
           </div>
         </div>

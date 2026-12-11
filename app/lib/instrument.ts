@@ -118,3 +118,14 @@ export function energySplit(p: number, c: number, f: number): [number, number, n
   const t = e[0] + e[1] + e[2];
   return t > 0 ? [e[0] / t, e[1] / t, e[2] / t] : [0, 0, 0];
 }
+
+/**
+ * object-fit: cover ile çizilen fotoğrafta, görüntü koordinatı (0..1) → kutu içi piksel. Fotoğrafın doğal
+ * boyutu bilinmiyorsa (henüz yüklenmedi) kutuya doğrudan eşlenir.
+ */
+export function coverPoint(nat: { w: number; h: number } | null, box: { w: number; h: number }, p: Pt): Pt {
+  if (!nat || nat.w <= 0 || nat.h <= 0) return { x: p.x * box.w, y: p.y * box.h };
+  const s = Math.max(box.w / nat.w, box.h / nat.h);
+  const dw = nat.w * s, dh = nat.h * s;
+  return { x: (box.w - dw) / 2 + p.x * dw, y: (box.h - dh) / 2 + p.y * dh };
+}

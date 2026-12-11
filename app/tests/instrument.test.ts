@@ -75,3 +75,13 @@ describe("specimen overlay layout", () => {
     expect(energySplit(0, 0, 0)).toEqual([0, 0, 0]);
   });
 });
+
+describe("cover mapping", () => {
+  it("maps image coords through object-fit: cover cropping", async () => {
+    const { coverPoint } = await import("@/lib/instrument");
+    // 2:1 image in a 1:1 box → scaled to height, sides cropped by 50 px each (box 100).
+    expect(coverPoint({ w: 200, h: 100 }, { w: 100, h: 100 }, { x: 0.5, y: 0.5 })).toEqual({ x: 50, y: 50 });
+    expect(coverPoint({ w: 200, h: 100 }, { w: 100, h: 100 }, { x: 0.25, y: 0 })).toEqual({ x: 0, y: 0 });
+    expect(coverPoint(null, { w: 100, h: 80 }, { x: 0.5, y: 0.5 })).toEqual({ x: 50, y: 40 });
+  });
+});

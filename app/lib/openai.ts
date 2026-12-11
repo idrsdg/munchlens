@@ -26,7 +26,8 @@ YANIT FORMATI (sadece JSON döndür, başka metin yok):
       "carbs": 45,
       "fat": 10,
       "fiber": 3,
-      "confidence": 0.85
+      "confidence": 0.85,
+      "center": { "x": 0.42, "y": 0.55 }
     }
   ],
   "totalCalories": 350,
@@ -39,6 +40,7 @@ KURALLAR:
 - Porsiyonu fotoğraftaki tabak/kap boyutuna göre tahmin et
 - Besin değerlerini 100g için değil, verilen porsiyon için hesapla
 - Türk yemeklerini Türkçe isimle yaz
+- center: yemeğin fotoğraftaki yaklaşık merkezi; x soldan sağa, y yukarıdan aşağıya, 0-1 arası oran
 - Eğer fotoğrafta yemek yoksa foods dizisini boş döndür`;
 
 // Tarif önerisi için sistem prompt

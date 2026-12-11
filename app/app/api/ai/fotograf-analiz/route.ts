@@ -24,6 +24,8 @@ const FoodSchema = z.object({
       fat: z.number(),
       fiber: z.number().optional().default(0),
       confidence: z.number().min(0).max(1),
+      // Fotoğraftaki yaklaşık merkez (0–1); analiz ekranındaki işaretler buraya konur. Yoksa ekran dağıtır.
+      center: z.object({ x: z.number(), y: z.number() }).optional(),
     })
   ),
   totalCalories: z.number(),

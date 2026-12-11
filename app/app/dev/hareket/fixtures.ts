@@ -117,10 +117,10 @@ export const sampleShopping = {
 /** Analiz yanıtı: bowl fotoğrafındaki yemekler (gerçek yapay zekâ çağrısı yok). */
 export const sampleAnalysis = {
   foods: [
-    { name: "Avokado", portionDescription: "Yarım adet", portionGrams: 70, calories: 112, protein: 1.4, carbs: 6, fat: 10.3, confidence: 0.93 },
-    { name: "Nohut", portionDescription: "1/2 su bardağı", portionGrams: 80, calories: 131, protein: 7, carbs: 22, fat: 2, confidence: 0.88 },
-    { name: "Fırın tatlı patates", portionDescription: "1 avuç küp", portionGrams: 120, calories: 108, protein: 2, carbs: 25, fat: 0.2, confidence: 0.84 },
-    { name: "Çeri domates", portionDescription: "6 adet", portionGrams: 100, calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2, confidence: 0.76 },
+    { name: "Avokado", portionDescription: "Yarım adet", portionGrams: 70, calories: 112, protein: 1.4, carbs: 6, fat: 10.3, confidence: 0.93, center: { x: 0.36, y: 0.42 } },
+    { name: "Nohut", portionDescription: "1/2 su bardağı", portionGrams: 80, calories: 131, protein: 7, carbs: 22, fat: 2, confidence: 0.88, center: { x: 0.62, y: 0.3 } },
+    { name: "Fırın tatlı patates", portionDescription: "1 avuç küp", portionGrams: 120, calories: 108, protein: 2, carbs: 25, fat: 0.2, confidence: 0.84, center: { x: 0.66, y: 0.66 } },
+    { name: "Çeri domates", portionDescription: "6 adet", portionGrams: 100, calories: 18, protein: 0.9, carbs: 3.9, fat: 0.2, confidence: 0.76, center: { x: 0.3, y: 0.7 } },
   ],
   totalCalories: 369, remaining: 4,
 };
