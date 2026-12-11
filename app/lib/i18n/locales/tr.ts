@@ -526,7 +526,7 @@ export const tr = {
     ctaTrustNoCard: "Kredi kartı yok",
     footerPrivacy: "Gizlilik",
     footerTerms: "Koşullar",
-    footerCopyright: "© 2025",
+    footerCopyright: "© 2026",
     mockStreak: "gün seri",
     mockGoal: "Hedef",
     mockRemaining: "Kalan",

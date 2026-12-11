@@ -528,7 +528,7 @@ export const fr: Translations = {
     ctaTrustNoCard: "Pas de carte de crédit",
     footerPrivacy: "Confidentialité",
     footerTerms: "Conditions",
-    footerCopyright: "© 2025",
+    footerCopyright: "© 2026",
     mockStreak: "jours consécutifs",
     mockGoal: "Objectif",
     mockRemaining: "Restant",
