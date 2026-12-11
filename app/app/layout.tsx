@@ -1,18 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { Toaster } from "@/components/ui/sonner";
 import Providers from "./providers";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "MunchLens — Fotoğrafla Kalori Takibi",
@@ -37,7 +27,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#f97316",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDEBE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#131518" },
+  ],
 };
 
 export default function RootLayout({
@@ -47,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${fontVariables} antialiased`}>
         <Providers>
           {children}
           <Toaster richColors position="top-center" />

@@ -20,66 +20,201 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Specimen studio: tek vurgu (persimmon), mürekkep, ikinci mürekkep, sessiz gri, çizgi, tepsi grafiti. */
+  --color-persimmon: var(--persimmon);
+  --color-persimmon-ink: var(--persimmon-ink);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-surface-2: var(--surface-2);
+  --color-graphite: var(--graphite);
+  --color-macro-p: var(--macro-p);
+  --color-macro-c: var(--macro-c);
+  --color-macro-f: var(--macro-f);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 8px);
+  --font-sans: var(--font-manrope-l), var(--font-manrope-x), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-fraunces-l), var(--font-fraunces-x), Georgia, serif;
+  --font-mono: var(--font-mono-l), var(--font-mono-x), ui-monospace, Menlo, monospace;
+  --shadow-panel: var(--sh-2);
+  --shadow-lift: var(--sh-3);
+  --shadow-soft: var(--sh-1);
 }
 
-/* ── Light theme ── */
+/* ── Açık tema: sakin sıcak gri "specimen studio" ── */
 :root {
-  --background: #faf8f5;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #f97316;
-  --primary-foreground: #ffffff;
-  --secondary: #f5f0ea;
-  --secondary-foreground: #44403c;
-  --muted: #f5f0ea;
-  --muted-foreground: #78716c;
-  --accent: #f5f0ea;
-  --accent-foreground: #44403c;
-  --destructive: #ef4444;
-  --border: #e8e0d5;
-  --input: #e8e0d5;
-  --ring: #f97316;
-  --radius: 0.75rem;
+  --background: #EDEBE6;
+  --foreground: #15181D;
+  --card: #FAF9F6;
+  --card-foreground: #15181D;
+  --popover: #FAF9F6;
+  --popover-foreground: #15181D;
+  --primary: #15181D;
+  --primary-foreground: #F6F4EF;
+  --secondary: #E5E2DB;
+  --secondary-foreground: #15181D;
+  --muted: #E5E2DB;
+  /* Okunur ikincil metin (AA): ikinci mürekkep. Süs amaçlı sessiz gri ayrı: --ink-3. */
+  --muted-foreground: #4B5058;
+  --accent: #E3E0D9;
+  --accent-foreground: #15181D;
+  --destructive: #B3261E;
+  --border: #D8D4CB;
+  --input: #D8D4CB;
+  --ring: #E0512B;
+  --radius: 0.875rem;
+
+  --persimmon: #E0512B;
+  --persimmon-ink: #B83B19;
+  --ink: #15181D;
+  --ink-2: #4B5058;
+  --ink-3: #868A90;
+  --rule: #D8D4CB;
+  --rule-2: #E3DFD7;
+  --surface-2: #F3F1EC;
+  --graphite: #2A2E34;
+  --macro-p: #15181D;
+  --macro-c: #8C939B;
+  --macro-f: #E0512B;
+  --success: #3F6B4E;
+
+  --sh-1: 0 1px 1px rgb(21 24 29 / 4%), 0 2px 6px rgb(21 24 29 / 5%);
+  --sh-2: 0 1px 1px rgb(21 24 29 / 4%), 0 6px 14px rgb(21 24 29 / 6%), 0 22px 44px -12px rgb(21 24 29 / 14%);
+  --sh-3: 0 2px 2px rgb(21 24 29 / 4%), 0 12px 24px rgb(21 24 29 / 8%), 0 40px 80px -24px rgb(21 24 29 / 22%);
+  --panel-edge: rgb(21 24 29 / 8%);
+  --dial-panel: #F1EFEA;
+  --dial-bezel-a: #F4F5F6;
+  --dial-bezel-b: #C9CCD0;
+  --dial-bezel-c: #9EA3A9;
+  --dial-face-a: #FCFBF8;
+  --dial-face-b: #ECE9E2;
+  --dial-track: rgb(21 24 29 / 12%);
+  --dial-ink: #15181D;
+  --dial-ink-2: #6E737B;
+  --dial-hub: #1B1E23;
+  color-scheme: light;
 }
 
-/* ── Dark theme ── */
+/* ── Koyu tema: aynı stüdyo, ışıklar kısık (grafit zemin, kemik beyazı mürekkep, aynı persimmon) ── */
 .dark {
-  --background: #121110;
-  --foreground: #f5f1eb;
-  --card: #1e1b19;
-  --card-foreground: #f5f1eb;
-  --popover: #1e1b19;
-  --popover-foreground: #f5f1eb;
-  --primary: #f97316;
-  --primary-foreground: #ffffff;
-  --secondary: #2c2824;
-  --secondary-foreground: #d6cfc7;
-  --muted: #2c2824;
-  --muted-foreground: #9c9189;
-  --accent: #2c2824;
-  --accent-foreground: #d6cfc7;
-  --destructive: #f87171;
-  --border: #3a3632;
-  --input: #3a3632;
-  --ring: #f97316;
+  --background: #131518;
+  --foreground: #ECEAE5;
+  --card: #1B1E23;
+  --card-foreground: #ECEAE5;
+  --popover: #1D2025;
+  --popover-foreground: #ECEAE5;
+  --primary: #ECEAE5;
+  --primary-foreground: #15181D;
+  --secondary: #24282E;
+  --secondary-foreground: #ECEAE5;
+  --muted: #24282E;
+  --muted-foreground: #AEB2B8;
+  --accent: #262A30;
+  --accent-foreground: #ECEAE5;
+  --destructive: #F07A6E;
+  --border: #30343B;
+  --input: #30343B;
+  --ring: #EA6640;
+
+  --persimmon: #EA6640;
+  --persimmon-ink: #F08A68;
+  --ink: #ECEAE5;
+  --ink-2: #AEB2B8;
+  --ink-3: #80858C;
+  --rule: #30343B;
+  --rule-2: #272B31;
+  --surface-2: #171A1E;
+  --graphite: #2A2E34;
+  --macro-p: #ECEAE5;
+  --macro-c: #7E858D;
+  --macro-f: #EA6640;
+  --success: #8DB79A;
+
+  --sh-1: 0 1px 1px rgb(0 0 0 / 25%), 0 2px 6px rgb(0 0 0 / 22%);
+  --sh-2: 0 1px 1px rgb(0 0 0 / 25%), 0 6px 14px rgb(0 0 0 / 24%), 0 22px 44px -12px rgb(0 0 0 / 50%);
+  --sh-3: 0 2px 2px rgb(0 0 0 / 25%), 0 12px 24px rgb(0 0 0 / 30%), 0 40px 80px -24px rgb(0 0 0 / 60%);
+  --panel-edge: rgb(255 255 255 / 6%);
+  --dial-panel: #16191D;
+  --dial-bezel-a: #6B7077;
+  --dial-bezel-b: #3A3E45;
+  --dial-bezel-c: #23262B;
+  --dial-face-a: #23272D;
+  --dial-face-b: #1A1D21;
+  --dial-track: rgb(236 234 229 / 14%);
+  --dial-ink: #ECEAE5;
+  --dial-ink-2: #9A9FA6;
+  --dial-hub: #0E1013;
+  color-scheme: dark;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
+  }
+  /* İnce çizgi ikonlar (lucide): tek kalınlık. */
+  svg.lucide { stroke-width: 1.5; }
+  :focus-visible { outline-color: var(--ring); }
+  ::selection { background: color-mix(in srgb, var(--persimmon) 22%, transparent); }
 }
 
-/* Smooth theme transitions */
+/* Panel: kart zemini, ince kenar, katmanlı yumuşak gölge. */
+@utility ml-panel {
+  background: var(--card);
+  border: 1px solid var(--panel-edge);
+  border-radius: 14px;
+  box-shadow: var(--sh-2);
+}
+/* Mono büyük harf etiket (eyebrow / sütun başlığı). */
+@utility ml-cap {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+/* Mono sayı: sabit genişlikli rakamlar. */
+@utility ml-num {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1, "zero" 0;
+  letter-spacing: -0.02em;
+}
+/* Başlık yazısı (Fraunces). */
+@utility ml-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+}
+/* Vurgu noktası (kicker / durum). */
+@utility ml-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--persimmon);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--persimmon) 15%, transparent);
+}
+
+/* Renk geçişleri tema değişiminde yumuşak (yalnız renk; hareket yaylarla). */
 * {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -94,14 +229,14 @@ body {
   --spring-soft: linear(0, 0 0%, 0.006 0.9%, 0.034 2.8%, 0.055 3.7%, 0.106 5.6%, 0.167 7.4%, 0.234 9.3%, 0.305 11.1%, 0.411 13.9%, 0.514 16.7%, 0.609 19.4%, 0.694 22.2%, 0.768 25%, 0.83 27.8%, 0.896 31.5%, 0.935 34.3%, 0.972 38%, 0.998 41.7%, 1.013 45.4%, 1.023 50%, 1.025 53.7%, 1.024 57.4%, 1.021 62%, 1.017 66.7%, 1.013 71.3%, 1.009 75.9%, 1.005 80.6%, 1.003 85.2%, 1.001 89.8%, 1 94.4%, 1);
   --spring-soft-ms: 900ms;
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  /* Açık buzlu cam: sıcak beyaz, ince kenar ışığı, yumuşak temas gölgesi. */
-  --glass-bg: color-mix(in srgb, #fffdf9 64%, transparent);
+  /* Buzlu cam: kart zemini, ince kenar ışığı, katmanlı gölge. */
+  --glass-bg: color-mix(in srgb, #FAF9F6 78%, transparent);
   --glass-rim: rgb(255 255 255 / 70%);
-  --glass-edge: rgb(120 90 60 / 12%);
-  --glass-shadow: 0 1px 2px rgb(60 40 20 / 8%), 0 14px 32px -16px rgb(60 40 20 / 32%);
+  --glass-edge: rgb(21 24 29 / 10%);
+  --glass-shadow: 0 1px 1px rgb(21 24 29 / 4%), 0 6px 14px rgb(21 24 29 / 6%), 0 22px 44px -12px rgb(21 24 29 / 14%);
 }
 .dark {
-  --glass-bg: color-mix(in srgb, #2a2522 62%, transparent);
+  --glass-bg: color-mix(in srgb, #1B1E23 78%, transparent);
   --glass-rim: rgb(255 255 255 / 12%);
   --glass-edge: rgb(255 255 255 / 8%);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 36px -16px rgb(0 0 0 / 70%);
@@ -117,7 +252,7 @@ body {
 }
 
 /* Diyalog / çekmece: arka plan hafif buzlu; içerik yayla girer, kısa ve sade çıkar. */
-.ml-overlay { background: rgb(28 25 23 / 34%); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.ml-overlay { background: rgb(21 24 29 / 30%); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .ml-overlay[data-state="open"] { animation: ml-fade-in 220ms ease-out both; }
 .ml-overlay[data-state="closed"] { animation: ml-fade-out 180ms var(--ease-exit) both; }
 .dark .ml-overlay { background: rgb(0 0 0 / 55%); }

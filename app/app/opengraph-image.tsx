@@ -4,6 +4,7 @@ export const alt = "MunchLens — Fotoğrafla Kalori Takibi";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** Paylaşım görseli: sakin sıcak gri stüdyo, mercek işareti, mürekkep başlık, tek persimmon vurgu. */
 export default function OgImage() {
   return new ImageResponse(
     (
@@ -11,97 +12,31 @@ export default function OgImage() {
         style={{
           width: 1200,
           height: 630,
-          background: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%)",
+          background: "#EDEBE6",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
           justifyContent: "center",
-          fontFamily: "system-ui, sans-serif",
-          position: "relative",
+          padding: "0 96px",
+          fontFamily: "Georgia, serif",
+          color: "#15181D",
         }}
       >
-        {/* Background decoration */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "radial-gradient(circle at 80% 20%, rgba(249,115,22,0.15) 0%, transparent 60%)",
-          }}
-        />
-        {/* Logo area */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 24,
-            marginBottom: 40,
-          }}
-        >
-          <div
-            style={{
-              width: 100,
-              height: 100,
-              background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-              borderRadius: 24,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 56,
-            }}
-          >
-            🍽️
-          </div>
-          <span
-            style={{
-              fontSize: 72,
-              fontWeight: 900,
-              color: "#1c1917",
-              letterSpacing: -2,
-            }}
-          >
-            MunchLens
-          </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 56 }}>
+          <svg width={72} height={72} viewBox="0 0 26 26">
+            <circle cx="13" cy="13" r="12" fill="#15181D" />
+            <circle cx="13" cy="13" r="6.2" fill="none" stroke="#F6F4EF" strokeWidth="1.4" />
+            <circle cx="13" cy="13" r="2.2" fill="#E0512B" />
+            <path d="M13 3.6v3M13 19.4v3M3.6 13h3M19.4 13h3" stroke="#F6F4EF" strokeWidth="1.2" />
+          </svg>
+          <span style={{ fontSize: 56, letterSpacing: -1.5 }}>MunchLens</span>
         </div>
-        {/* Tagline */}
-        <p
-          style={{
-            fontSize: 36,
-            color: "#78350f",
-            fontWeight: 600,
-            margin: 0,
-            textAlign: "center",
-            maxWidth: 800,
-          }}
-        >
-          Fotoğrafla Kalori Takibi
-        </p>
-        <p
-          style={{
-            fontSize: 24,
-            color: "#92400e",
-            fontWeight: 400,
-            margin: "16px 0 0",
-            textAlign: "center",
-            maxWidth: 700,
-          }}
-        >
+        <p style={{ fontSize: 76, lineHeight: 1.04, letterSpacing: -2.5, margin: 0 }}>Fotoğrafla Kalori Takibi</p>
+        <p style={{ fontSize: 30, color: "#4B5058", margin: "26px 0 0", fontFamily: "system-ui, sans-serif" }}>
           Yapay zeka ile anlık beslenme analizi
         </p>
-        {/* Food emojis */}
-        <div
-          style={{
-            display: "flex",
-            gap: 16,
-            marginTop: 48,
-            fontSize: 48,
-          }}
-        >
-          {["🥗", "🍎", "🥑", "🫐", "🍇", "🥦"].map((e, i) => (
-            <span key={i}>{e}</span>
-          ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 52 }}>
+          <div style={{ width: 12, height: 12, borderRadius: 12, background: "#E0512B" }} />
+          <div style={{ width: 460, height: 2, background: "#D8D4CB" }} />
         </div>
       </div>
     ),

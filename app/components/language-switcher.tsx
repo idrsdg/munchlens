@@ -37,29 +37,28 @@ export default function LanguageSwitcher({ compact = false, dropUp = false }: Pr
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent",
-          open && "bg-accent"
+          "flex items-center gap-1.5 rounded-[7px] bg-foreground/[0.05] px-2.5 py-[7px] font-mono text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-foreground/[0.09] hover:text-foreground",
+          open && "bg-foreground/[0.09] text-foreground"
         )}
       >
-        <span>{current.flag}</span>
-        {!compact && <span>{current.nativeName}</span>}
+        {!compact && <span className="font-sans text-xs">{current.nativeName}</span>}
         {compact && <span className="uppercase">{locale}</span>}
-        <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
       </PressButton>
 
       {open && (
-        <div className={`ml-menu absolute right-0 z-50 min-w-[130px] rounded-xl border border-border bg-popover shadow-lg overflow-hidden ${dropUp ? "ml-menu-up bottom-full mb-1" : "top-full mt-1"}`}>
+        <div className={`ml-menu absolute right-0 z-50 min-w-[130px] rounded-[12px] border border-[var(--panel-edge)] bg-popover p-1 shadow-[var(--sh-2)] overflow-hidden ${dropUp ? "ml-menu-up bottom-full mb-1" : "top-full mt-1"}`}>
           {(Object.entries(locales) as [Locale, typeof locales[Locale]][]).map(([key, info]) => (
             <button
               key={key}
               type="button"
               onClick={() => { setLocale(key); setOpen(false); }}
               className={cn(
-                "flex w-full items-center gap-2.5 px-3 py-2 text-xs text-left transition-colors hover:bg-accent",
-                locale === key && "bg-primary/10 text-primary font-semibold"
+                "flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-[13px] text-left transition-colors hover:bg-foreground/[0.05]",
+                locale === key && "bg-foreground/[0.06] font-semibold"
               )}
             >
-              <span className="text-base">{info.flag}</span>
+              <span className="w-6 font-mono text-[11px] uppercase text-ink-3">{key}</span>
               <span>{info.nativeName}</span>
             </button>
           ))}

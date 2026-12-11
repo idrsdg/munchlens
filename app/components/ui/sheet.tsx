@@ -44,7 +44,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
 const sheetVariants = cva(
-  "ml-sheet fixed z-50 gap-4 bg-background p-6 shadow-lg",
+  "ml-sheet fixed z-50 gap-4 bg-background p-6 shadow-[var(--sh-3)]",
   {
     variants: {
       side: {
@@ -122,7 +122,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold text-foreground", className)}
+    className={cn("font-display text-2xl leading-tight tracking-[-0.02em] text-foreground", className)}
     {...props}
   />
 ))
