@@ -33,6 +33,11 @@ describe("brand assets", () => {
     }
   });
 
+  it("metadataBase is the live domain (OG image URLs must not be localhost)", () => {
+    const layout = readFileSync(app("layout.tsx"), "utf8");
+    expect(layout).toMatch(/metadataBase:\s*new URL\("https:\/\/munchlens\.com"\)/);
+  });
+
   it("logo component, service worker and emails use the new mark", () => {
     const logo = readFileSync(join(root, "components", "brand", "logo.tsx"), "utf8");
     expect(logo).toContain('viewBox="0 0 512 512"');

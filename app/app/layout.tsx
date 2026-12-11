@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/sonner";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
+  // Paylaşım görsellerinin mutlak adresi; yoksa Next "localhost:3000" yazar.
+  metadataBase: new URL("https://munchlens.com"),
   title: "MunchLens — Fotoğrafla Kalori Takibi",
   description: "Yemek fotoğrafını çek, yapay zeka kalori ve besin değerlerini hesaplasın. Akıllı beslenme takibi.",
   keywords: ["kalori takibi", "diyet", "beslenme", "yapay zeka", "fotoğraf analizi"],
