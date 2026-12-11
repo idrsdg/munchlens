@@ -18,7 +18,12 @@ export function dialAngle(value: number, max: number, sweep = DIAL_SWEEP): numbe
 /** Kutupsal → SVG koordinatı (açı saat 12'den saat yönünde). */
 export function polar(cx: number, cy: number, r: number, deg: number): [number, number] {
   const a = ((deg - 90) * Math.PI) / 180;
-  return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  // 3 haneye yuvarla: sunucu ve tarayıcı Math.cos/sin son hanede ayrışabiliyor (hydration)
+  return [round3(cx + Math.cos(a) * r), round3(cy + Math.sin(a) * r)];
+}
+
+function round3(n: number): number {
+  return Math.round(n * 1000) / 1000;
 }
 
 /** İki açı arasındaki yay için SVG yolu. */

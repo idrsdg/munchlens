@@ -128,7 +128,7 @@ export default function PlanPage() {
   const dayTabs = plan?.planData?.days?.map((d, i) => {
     const date = addDays(weekStart, i);
     const isToday = date.toISOString().split("T")[0] === new Date().toISOString().split("T")[0];
-    return { label: d.dayName.slice(0, 3), date: date.getDate(), isToday };
+    return { label: date.toLocaleDateString(t.dateLocale as any, { weekday: "short" }), date: date.getDate(), isToday };
   }) ?? [];
 
   const currentDay = plan?.planData?.days?.[selectedDay];

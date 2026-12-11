@@ -181,7 +181,7 @@ export default function FotografYukle({ mealType, date, onClose, onSuccess }: Pr
   return (
     <Sheet open={sheetOpen} onOpenChange={(o) => { if (!o) closeSheet(); }}>
       <SheetContent side="bottom" className="h-[92vh] overflow-y-auto rounded-t-[22px] px-[18px] md:px-8">
-        <div className={cn("mx-auto w-full", preview ? "max-w-[1180px]" : "max-w-xl")}>
+        <div className={cn("mx-auto w-full", has ? "max-w-[1180px]" : preview ? "max-w-[760px]" : "max-w-xl")}>
           <SheetHeader className="text-left">
             <div className="ml-cap">{t.photo.title} · {MEAL_LABELS[mealType]}</div>
             <div className="flex items-end justify-between gap-4">

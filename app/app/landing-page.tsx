@@ -162,7 +162,7 @@ export default function LandingPage() {
             ].map(({ label, to, suffix }, i) => (
               <div key={label} className={cn("min-w-0 px-[18px] py-5 md:px-7 md:py-7", i % 2 === 1 && "border-l border-rule-2", i >= 2 && "border-t border-rule-2 lg:border-t-0", i === 2 && "lg:border-l")}>
                 <div className="ml-num whitespace-nowrap text-[22px] font-normal leading-none tracking-[-0.04em] sm:text-[28px] xl:text-[34px]">
-                  <SpringNumber to={to} suffix={suffix} />
+                  <SpringNumber to={to} suffix={suffix} locale={t.dateLocale} />
                 </div>
                 <div className="ml-cap mt-3 text-ink-3">{label}</div>
               </div>
@@ -174,7 +174,7 @@ export default function LandingPage() {
       {/* 01 · Her öğün */}
       <section className="py-[72px] md:py-28">
         <Wrap>
-          <SecHead no="01" label={L.featuresBadge} title={accentTail(L.foodStripLabel, 2)} />
+          <SecHead no="01" label={L.stripLabel} title={accentTail(L.foodStripLabel, 2)} />
           <div className="-mx-[18px] flex snap-x gap-3 overflow-x-auto px-[18px] pb-2 scrollbar-none md:mx-0 md:grid md:grid-cols-6 md:px-0">
             {STRIP_PHOTOS.map((p, i) => (
               <Reveal key={p.src} order={i} className="ml-lift relative h-32 w-44 shrink-0 snap-start overflow-hidden rounded-[12px] shadow-[var(--sh-1)] md:h-36 md:w-auto">

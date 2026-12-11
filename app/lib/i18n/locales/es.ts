@@ -534,6 +534,7 @@ export const es: Translations = {
     mockRemaining: "Restante",
     trayPlateTitle: "Lámina IV — Bandeja del almuerzo",
     trayPlateAlt: "Bandeja del almuerzo: ensalada pastora, pilaf de bulgur, pollo a la plancha, cacık",
+    stripLabel: "Índice de muestras",
     trayTotal: "Total",
     macroAbbrP: "P",
     macroAbbrC: "C",

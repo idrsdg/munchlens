@@ -534,6 +534,7 @@ export const fr: Translations = {
     mockRemaining: "Restant",
     trayPlateTitle: "Planche IV — Plateau du déjeuner",
     trayPlateAlt: "Plateau du déjeuner : salade du berger, pilaf de boulgour, poulet grillé, cacık",
+    stripLabel: "Index des échantillons",
     trayTotal: "Total",
     macroAbbrP: "P",
     macroAbbrC: "G",

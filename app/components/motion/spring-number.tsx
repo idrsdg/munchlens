@@ -9,11 +9,11 @@ import { createSpringSystem, type Spring, type SpringSystem } from "@/lib/motion
  * hareket azaltılmışsa anında oturur.
  */
 export default function SpringNumber({
-  to, suffix = "", prefix = "", decimals = 0, fromZero = true,
-}: { to: number; suffix?: string; prefix?: string; decimals?: number; fromZero?: boolean }) {
+  to, suffix = "", prefix = "", decimals = 0, fromZero = true, locale,
+}: { to: number; suffix?: string; prefix?: string; decimals?: number; fromZero?: boolean; locale?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const m = useRef<{ sys: SpringSystem; s: Spring; started: boolean } | null>(null);
-  const fmt = (v: number) => prefix + (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString()) + suffix;
+  const fmt = (v: number) => prefix + (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString(locale)) + suffix;
 
   useLayoutEffect(() => {
     const el = ref.current;

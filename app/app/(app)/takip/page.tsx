@@ -148,7 +148,7 @@ export default function TakipPage() {
                 <h2 className="mt-2 text-[24px] leading-tight">{t.tracking.chartTitle}</h2>
                 <div className="mt-5">
                   <ResponsiveContainer width="100%" height={240}>
-                    <AreaChart data={chartData}>
+                    <AreaChart data={chartData} margin={{ top: 8, right: 18, bottom: 0, left: 0 }}>
                       <defs>
                         <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="0%" stopColor="var(--macro-p)" stopOpacity={0.1} />

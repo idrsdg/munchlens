@@ -534,6 +534,7 @@ export const en: Translations = {
     mockRemaining: "Remaining",
     trayPlateTitle: "Plate IV — Lunch tray",
     trayPlateAlt: "Lunch tray: shepherd's salad, bulgur pilaf, grilled chicken, cacık",
+    stripLabel: "Specimen index",
     trayTotal: "Total",
     macroAbbrP: "P",
     macroAbbrC: "C",

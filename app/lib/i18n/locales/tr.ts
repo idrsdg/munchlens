@@ -532,6 +532,7 @@ export const tr = {
     mockRemaining: "Kalan",
     trayPlateTitle: "Levha IV — Öğle tabağı",
     trayPlateAlt: "Öğle tabağı: çoban salatası, bulgur pilavı, ızgara tavuk, cacık",
+    stripLabel: "Numune dizini",
     trayTotal: "Toplam",
     macroAbbrP: "P",
     macroAbbrC: "K",

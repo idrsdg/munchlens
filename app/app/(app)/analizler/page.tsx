@@ -89,9 +89,9 @@ export default function AnalizlerPage() {
     .map(([k, v]) => ({ name: MEAL_LABELS[k] || k, value: v }));
 
   const macroDials: DialItem[] = [
-    { key: "p", label: t.analysis.protein, unit: "g", value: averages.protein, goal: goals.proteinGoalG || Math.max(1, averages.protein) },
-    { key: "c", label: t.analysis.carbs, unit: "g", value: averages.carbs, goal: goals.carbGoalG || Math.max(1, averages.carbs) },
-    { key: "f", label: t.analysis.fat, unit: "g", value: averages.fat, goal: goals.fatGoalG || Math.max(1, averages.fat) },
+    { key: "p", label: t.dashboard.protein, unit: "g", value: averages.protein, goal: goals.proteinGoalG || Math.max(1, averages.protein) },
+    { key: "c", label: t.dashboard.carbs, unit: "g", value: averages.carbs, goal: goals.carbGoalG || Math.max(1, averages.carbs) },
+    { key: "f", label: t.dashboard.fat, unit: "g", value: averages.fat, goal: goals.fatGoalG || Math.max(1, averages.fat) },
   ];
 
   const calGoalPct = goals.dailyCalorieGoal
