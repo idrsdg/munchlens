@@ -29,6 +29,7 @@ describe("calm theme", () => {
 
   it("hero motion is subtle and static under reduced motion", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.ml-photo-hero/);
+    expect(css).toMatch(/\.ml-photo-hero \.ml-hero-sum, \.ml-photo-hero \.ml-row \{ opacity: 1 !important; \}/);
     expect(read("components", "landing", "photo-hero.tsx")).toContain("prefersReducedMotion()");
   });
 

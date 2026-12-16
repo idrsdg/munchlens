@@ -8,51 +8,28 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/context";
 import LanguageSwitcher from "@/components/language-switcher";
 import Reveal from "@/components/motion/reveal";
-import { usePress } from "@/components/motion/press";
 import Logo from "@/components/brand/logo";
 import PhotoHero from "@/components/landing/photo-hero";
 
-// Sade, ferah sağlık uygulaması: çok açık zemin, beyaz kartlar, mürekkep yazı, tek vurgu (persimmon). Yüzeyin imzası
-// açılıştaki gerçek yemek fotoğrafı ve örnek not çipleri (components/landing/photo-hero). Sade akış: açılış,
-// 3 özellik (her birinde gerçek fotoğraf), 3 adım, kapanış çağrısı, alt bilgi. Fotoğraflar: public/photos/KAYNAKLAR.md.
+// Pastel mutfak: her bölüm kendi pastel zemininde (şeftali açılış, tereyağı özellikler, nane adımlar), koyu kakao
+// metin, domates vurgu. Başlıklar Fraunces, gövde Nunito (.ml-landing kapsamı; uygulamanın geri kalanı aynı tema).
+// Düzen dikey ve ortalı: başlık + çağrı üstte, altında fotoğraftan veriye akış (components/landing/photo-hero).
+// Özellikler bento ızgara, adımlar yatay zaman çizgisi, kapanış kakao bloğu. Sol yazı / sağ görsel bölünmesi yok.
+// Fotoğraflar: public/photos/KAYNAKLAR.md.
 
 /** Her özelliğe bir gerçek, üstten çekilmiş yemek fotoğrafı (süs; alt metin boş). */
 const FEATURE_PHOTOS = ["/photos/tabak-tahta.webp", "/photos/kahvalti-tabagi.webp", "/photos/yesil-kase.webp"];
 
 function Wrap({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-[1280px] px-[18px] md:px-12", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[1180px] px-5 md:px-10", className)}>{children}</div>;
 }
 
-/** Bölüm başı: solda mono numara + etiket, sağda Fraunces başlık. */
-function SecHead({ no, label, title }: { no: string; label: string; title: ReactNode }) {
+/** Ortalı bölüm başı: küçük hap etiket + Fraunces başlık. */
+function SecHead({ label, title }: { label: string; title: ReactNode }) {
   return (
-    <Reveal className="mb-8 grid gap-3 md:mb-[52px] md:grid-cols-[240px_1fr] md:gap-10">
-      <div className="ml-cap pt-0 md:pt-3"><b className="mr-2.5 font-semibold text-foreground">{no}</b>{label}</div>
-      <div>
-        <h2 className="ml-display text-[32px] leading-[1.08] md:text-[44px]">{title}</h2>
-      </div>
-    </Reveal>
-  );
-}
-
-function Trust({ items, className }: { items: string[]; className?: string }) {
-  return (
-    <div className={cn("flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] font-medium text-ink-3", className)}>
-      {items.map((s) => (
-        <span key={s} className="inline-flex items-center gap-[7px]">
-          <i aria-hidden className="inline-block h-1.5 w-2.5 -translate-y-0.5 -rotate-45 border-b-[1.5px] border-l-[1.5px] border-ink" />
-          {s}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function Panel({ className, children, order = 0 }: { className?: string; children: ReactNode; order?: number }) {
-  const press = usePress<HTMLDivElement>(0.3);
-  return (
-    <Reveal order={order} className="h-full">
-      <div ref={press} className={cn("ml-panel ml-lift h-full", className)}>{children}</div>
+    <Reveal className="mx-auto mb-10 max-w-[640px] text-center md:mb-14">
+      <span className="ml-lp-pill">{label}</span>
+      <h2 className="ml-lp-display mt-4 text-[34px] leading-[1.08] md:text-[50px]">{title}</h2>
     </Reveal>
   );
 }
@@ -73,98 +50,101 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background">
-      {/* Navbar: dar ekranda yalnız dil + "Ücretsiz Başla" (Giriş hero'da) — düğme kesilmez. */}
-      <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-[10px]">
+    <div data-layout="centered-flow" className="ml-landing min-h-screen overflow-x-hidden">
+      {/* Navbar: dar ekranda yalnız dil + "Ücretsiz Başla" — düğme kesilmez. */}
+      <header className="sticky top-0 z-50 bg-[color-mix(in_srgb,var(--lp-peach)_88%,transparent)] backdrop-blur-[10px]">
         <Wrap className="flex h-[60px] items-center gap-3 md:h-[72px] md:gap-7">
           <Logo />
-          <nav className="ml-auto flex min-w-0 items-center gap-2 text-[14px] font-medium sm:gap-5 md:gap-6">
+          <nav className="ml-auto flex min-w-0 items-center gap-2 text-[14.5px] font-bold sm:gap-5 md:gap-6">
             <LanguageSwitcher compact />
-            <Link href="/blog" className="hidden text-ink-2 hover:text-foreground sm:inline">Blog</Link>
-            <Link href="/giris" className="hidden text-ink-2 hover:text-foreground sm:inline">{L.login}</Link>
-            <Button asChild size="sm" className="shrink-0"><Link href="/giris">{L.signupFree}</Link></Button>
+            <Link href="/blog" className="hidden text-[var(--lp-cocoa-2)] hover:text-[var(--lp-cocoa)] sm:inline">Blog</Link>
+            <Link href="/giris" className="hidden text-[var(--lp-cocoa-2)] hover:text-[var(--lp-cocoa)] sm:inline">{L.login}</Link>
+            <Button asChild size="sm" className="ml-lp-btn shrink-0"><Link href="/giris">{L.signupFree}</Link></Button>
           </nav>
         </Wrap>
       </header>
 
-      {/* Hero */}
-      <section className="relative pb-6 pt-2 md:pt-7">
-        <Wrap className="grid items-center gap-4 lg:min-h-[700px] lg:grid-cols-[minmax(0,0.74fr)_minmax(0,1.26fr)] lg:gap-7">
-          <div>
-            <span className="inline-flex items-center gap-2.5 font-mono text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-2">
-              <i className="ml-dot" />{L.aiBadge}
-            </span>
-            <h1 className="ml-serif mb-4 mt-4 text-[44px] leading-[1.02] md:mb-6 md:mt-[22px] md:text-[64px]">
-              {(() => { const w = L.heroTitle.split(" "); return <>{w.slice(0, -3).join(" ")}<br /><em className="text-ink-2">{w.slice(-3).join(" ")}</em></>; })()}
-            </h1>
-            <p className="mb-6 max-w-[28em] text-[16px] leading-[1.6] text-ink-2 md:mb-8 md:text-[18px]">{L.heroDesc}</p>
-            <div className="flex flex-wrap gap-2.5">
-              <Button asChild size="lg" variant="accent"><Link href="/giris">{L.heroCtaPrimary} <ArrowRight /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link href="/giris">{L.heroCtaSecondary}</Link></Button>
-            </div>
-            <Trust className="mt-[26px]" items={[L.trustFree, L.trustNoCard]} />
+      {/* Hero: ortalı başlık + çağrı, altında fotoğraf → akış → veri kartı */}
+      <section className="ml-lp-hero relative pb-20 pt-10 md:pb-28 md:pt-16">
+        <Wrap className="flex flex-col items-center text-center">
+          <span className="ml-lp-pill"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--lp-tomato)]" />{L.aiBadge}</span>
+          <h1 className="ml-serif mt-5 max-w-[15ch] text-[46px] font-semibold leading-[1.02] text-[var(--lp-cocoa)] md:text-[78px]">
+            {(() => { const w = L.heroTitle.split(" "); return <>{w.slice(0, -3).join(" ")} <em className="text-[var(--lp-tomato-ink)]">{w.slice(-3).join(" ")}</em></>; })()}
+          </h1>
+          <p className="mt-5 max-w-[30em] text-[17px] font-semibold leading-[1.55] text-[var(--lp-cocoa-2)] md:text-[19px]">{L.heroDesc}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="ml-lp-btn"><Link href="/giris">{L.heroCtaPrimary} <ArrowRight /></Link></Button>
+            <Button asChild size="lg" variant="outline" className="ml-lp-ghost"><Link href="/giris">{L.heroCtaSecondary}</Link></Button>
           </div>
+          <p className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] font-bold text-[var(--lp-cocoa-2)]">
+            <span>✓ {L.trustFree}</span><span>✓ {L.trustNoCard}</span>
+          </p>
           <PhotoHero
+            className="mt-14 md:mt-20"
             locale={t.dateLocale}
             labels={{
               title: L.plateTitle, alt: L.plateAlt, done: L.plateDone, sample: L.sample, sampleNote: L.sampleNote,
-              total: L.plateTotal, p: L.macroAbbrP, c: L.macroAbbrC, f: L.macroAbbrF, items: L.plateItems,
+              total: L.plateTotal, analyzing: L.aiStepAnalyzing, p: L.macroAbbrP, c: L.macroAbbrC, f: L.macroAbbrF, items: L.plateItems,
             }}
           />
         </Wrap>
       </section>
 
-      {/* 01 · Özellikler */}
-      <section className="py-24 md:py-36">
+      {/* Özellikler: bento ızgara (büyük karo + iki küçük), metin fotoğrafın üstünde */}
+      <section className="bg-[var(--lp-butter)] py-24 md:py-32">
         <Wrap>
-          <SecHead no="01" label={L.featuresBadge} title={L.featuresTitle} />
-          <div className="grid gap-3 md:grid-cols-3 md:gap-5">
+          <SecHead label={L.featuresBadge} title={L.featuresTitle} />
+          <div className="grid gap-4 md:h-[560px] md:grid-cols-3 md:grid-rows-2 md:gap-5">
             {features.map((f, i) => (
-              <Panel key={f.title} order={i} className="overflow-hidden p-2">
-                <img src={FEATURE_PHOTOS[i]} alt="" width={760} height={507} loading="lazy" decoding="async" className="block aspect-[3/2] w-full rounded-[11px] object-cover" />
-                <h3 className="mb-1.5 mt-5 px-4 text-[21px] tracking-[-0.02em]">{f.title}</h3>
-                <p className="px-4 pb-5 text-ink-2">{f.desc}</p>
-              </Panel>
+              <Reveal key={f.title} order={i} className={cn("h-full", i === 0 && "md:col-span-2 md:row-span-2")}>
+                <article className={cn("ml-bento ml-lift", i === 0 ? "min-h-[360px]" : "min-h-[240px]")}>
+                  <img src={FEATURE_PHOTOS[i]} alt="" width={760} height={507} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="relative mt-auto p-6 md:p-7">
+                    <h3 className={cn("ml-lp-display leading-[1.1]", i === 0 ? "text-[30px] md:text-[40px]" : "text-[24px]")}>{f.title}</h3>
+                    <p className="mt-2 text-[15.5px] font-semibold">{f.desc}</p>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </Wrap>
       </section>
 
-      {/* 02 · Nasıl çalışır */}
-      <section className="py-24 md:py-36">
+      {/* Nasıl çalışır: yatay zaman çizgisi (mobilde dikey), her adım ortalı */}
+      <section className="bg-[var(--lp-mint)] py-24 md:py-32">
         <Wrap>
-          <SecHead no="02" label={L.howBadge} title={L.howTitle} />
-          <ol className="grid gap-10 md:grid-cols-3 md:gap-12">
+          <SecHead label={L.howBadge} title={L.howTitle} />
+          <ol className="ml-steps relative grid gap-12 md:grid-cols-3 md:gap-8">
             {steps.map((s, i) => (
-              <Reveal key={s.title} order={i} as="li" className="border-t border-rule pt-6">
-                <b className="font-mono text-[12px] font-semibold text-persimmon">{String(i + 1).padStart(2, "0")}</b>
-                <h3 className="mb-2 mt-4 text-[21px] leading-[1.15] tracking-[-0.02em]">{s.title}</h3>
-                <p className="text-ink-2">{s.desc}</p>
+              <Reveal key={s.title} order={i} as="li" className="relative flex flex-col items-center text-center">
+                <b className="ml-lp-display relative z-[1] grid h-[72px] w-[72px] place-items-center rounded-full border-[3px] border-[var(--lp-cocoa)] bg-[var(--lp-cream)] text-[30px]">{i + 1}</b>
+                <h3 className="ml-lp-display mt-5 text-[24px] leading-[1.15]">{s.title}</h3>
+                <p className="mt-2 max-w-[22em] font-semibold text-[var(--lp-cocoa-2)]">{s.desc}</p>
               </Reveal>
             ))}
           </ol>
         </Wrap>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 text-center md:pb-36 md:pt-36">
+      {/* Kapanış çağrısı: kakao blok */}
+      <section className="bg-[var(--lp-peach)] px-3 py-16 md:px-6 md:py-24">
         <Reveal>
-          <Wrap>
-            <h2 className="ml-display mb-[18px] text-[38px] leading-[1.05] md:text-[56px]">{L.ctaTitle}</h2>
-            <p className="mx-auto mb-8 max-w-[30em] text-[18px] text-ink-2">{L.ctaDesc}</p>
-            <Button asChild size="lg" variant="accent"><Link href="/giris">{L.ctaSignup} <ArrowRight /></Link></Button>
-          </Wrap>
+          <div className="ml-lp-cta mx-auto max-w-[1100px] rounded-[36px] px-6 py-16 text-center md:rounded-[48px] md:py-24">
+            <h2 className="ml-lp-display mx-auto max-w-[14ch] text-[40px] leading-[1.04] md:text-[64px]">{L.ctaTitle}</h2>
+            <p className="mx-auto mb-9 mt-5 max-w-[28em] text-[17px] font-semibold md:text-[19px]">{L.ctaDesc}</p>
+            <Button asChild size="lg" className="ml-lp-btn-light"><Link href="/giris">{L.ctaSignup} <ArrowRight /></Link></Button>
+          </div>
         </Reveal>
       </section>
 
-      <footer className="border-t border-rule py-[26px]">
-        <Wrap className="flex flex-wrap items-center gap-3 text-[13.5px] text-ink-2 md:gap-6">
+      <footer className="bg-[var(--lp-peach)] pb-8">
+        <Wrap className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-[var(--lp-rule)] pt-7 text-[14px] font-semibold text-[var(--lp-cocoa-2)]">
           <Logo />
-          <span className="ml-num text-[12px]">{L.footerCopyright}</span>
-          <span className="flex gap-[22px] md:ml-auto">
-            <Link href="/blog" className="hover:text-foreground">Blog</Link>
-            <Link href="/gizlilik" className="hover:text-foreground">{L.footerPrivacy}</Link>
-            <Link href="/kosullar" className="hover:text-foreground">{L.footerTerms}</Link>
+          <span className="ml-num text-[13px]">{L.footerCopyright}</span>
+          <span className="flex gap-[22px]">
+            <Link href="/blog" className="hover:text-[var(--lp-cocoa)]">Blog</Link>
+            <Link href="/gizlilik" className="hover:text-[var(--lp-cocoa)]">{L.footerPrivacy}</Link>
+            <Link href="/kosullar" className="hover:text-[var(--lp-cocoa)]">{L.footerTerms}</Link>
           </span>
         </Wrap>
       </footer>

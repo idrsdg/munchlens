@@ -345,48 +345,116 @@
 .ml-menu-up { transform-origin: bottom right; }
 @media (prefers-reduced-motion: reduce) { .ml-menu { animation: none !important; } }
 
-/* ── Açılış fotoğrafı: küçük, kesin not çipleri (kılavuz çizgili) sırayla gelir; toplam bir kez sayar. ──
-   Görünür olunca kök [data-in] alır; o zamana kadar çipler gizli. Hareket azaltılmışsa son hâl sabit. */
-.ml-chip { position: absolute; width: 0; height: 0; z-index: 2; list-style: none; pointer-events: none; }
-.ml-chip-dot {
-  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--persimmon); box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgb(21 24 29 / 30%);
+/* ── Açılış sayfası: pastel mutfak (yalnız .ml-landing; uygulamanın geri kalanı yukarıdaki temayı kullanır). ──
+   Şeftali, tereyağı, nane zeminler; koyu kakao metin (her zeminde AA, >= 10:1); domates yalnız süs/vurgu, metin
+   taşıyan domates yüzeyler koyu tonda (--lp-tomato-ink, krem yazıyla >= 6:1). Tema seçiminden bağımsız açık kalır. */
+.ml-landing {
+  --lp-peach: #FFD8C2;
+  --lp-butter: #FFF1B8;
+  --lp-butter-deep: #E6B84A;
+  --lp-mint: #CDEFD9;
+  --lp-cream: #FFF8EC;
+  --lp-tomato: #E8604C;
+  --lp-tomato-ink: #A63A26;
+  --lp-cocoa: #3B2A22;
+  --lp-cocoa-2: #6B4F42;
+  --lp-rule: rgb(59 42 34 / 14%);
+  --lp-shadow: 0 2px 2px rgb(59 42 34 / 5%), 0 18px 40px -12px rgb(59 42 34 / 22%), 0 50px 90px -30px rgb(166 58 38 / 25%);
+  /* Bileşenlerin (logo, dil seçici, düğme) kullandığı jetonlar da bu kapsamda pastel olur. */
+  --background: var(--lp-peach);
+  --foreground: var(--lp-cocoa);
+  --ink: var(--lp-cocoa);
+  --ink-2: var(--lp-cocoa-2);
+  --ink-3: var(--lp-cocoa-2);
+  --card: var(--lp-cream);
+  --popover: var(--lp-cream);
+  --popover-foreground: var(--lp-cocoa);
+  --muted: color-mix(in srgb, var(--lp-cocoa) 8%, transparent);
+  --secondary: color-mix(in srgb, var(--lp-cocoa) 8%, transparent);
+  --border: var(--lp-rule);
+  --ring: var(--lp-tomato-ink);
+  --ml-font-sans: var(--font-nunito-l), var(--font-nunito-x), "Helvetica Neue", Arial, sans-serif;
+  --ml-font-mono: var(--ml-font-sans);
+  background: var(--lp-peach);
+  color: var(--lp-cocoa);
+  font-family: var(--ml-font-sans);
+  font-size: 16px;
+  color-scheme: light;
 }
-.ml-chip-line { position: absolute; background: rgb(255 255 255 / 92%); box-shadow: 0 1px 2px rgb(21 24 29 / 25%); }
-.ml-chip-box {
-  position: absolute; white-space: nowrap; background: rgb(255 255 255 / 96%); color: #15181D;
-  border-radius: 10px; padding: 6px 10px 6px; box-shadow: 0 1px 1px rgb(21 24 29 / 6%), 0 8px 20px -6px rgb(21 24 29 / 28%);
-  font-family: var(--ml-font-sans); font-size: 12.5px; line-height: 1.25; font-weight: 600;
+.ml-landing .ml-serif { font-variation-settings: normal; }
+.ml-landing :is(h1, h2, h3), .ml-lp-display { font-family: var(--ml-font-serif); font-weight: 600; letter-spacing: -0.025em; }
+.ml-lp-hero {
+  background:
+    radial-gradient(60% 45% at 50% 62%, color-mix(in srgb, var(--lp-butter) 85%, transparent) 0%, transparent 70%),
+    radial-gradient(40% 30% at 85% 10%, rgb(232 96 76 / 18%) 0%, transparent 70%),
+    var(--lp-peach);
 }
-.ml-chip-box small { display: block; font-size: 11px; font-weight: 500; color: #4B5058; }
-.ml-chip-box small b { font-weight: 700; color: #15181D; font-variant-numeric: tabular-nums; }
-.ml-chip[data-side="l"] .ml-chip-line { right: 5px; top: -0.5px; width: 26px; height: 1px; transform-origin: right center; }
-.ml-chip[data-side="l"] .ml-chip-box { right: 31px; top: 0; translate: 0 -50%; }
-.ml-chip[data-side="r"] .ml-chip-line { left: 5px; top: -0.5px; width: 26px; height: 1px; transform-origin: left center; }
-.ml-chip[data-side="r"] .ml-chip-box { left: 31px; top: 0; translate: 0 -50%; }
-.ml-chip[data-side="d"] .ml-chip-line { left: -0.5px; top: 5px; width: 1px; height: 22px; transform-origin: center top; }
-.ml-chip[data-side="d"] .ml-chip-box { left: 0; top: 27px; translate: -50% 0; }
-@media (max-width: 639px) {
-  .ml-chip-box { font-size: 11px; padding: 4px 8px; border-radius: 8px; }
-  .ml-chip-box small { font-size: 10px; }
-  .ml-chip-note { display: none; }
-  .ml-chip[data-side="l"] .ml-chip-line, .ml-chip[data-side="r"] .ml-chip-line { width: 16px; }
-  .ml-chip[data-side="l"] .ml-chip-box { right: 21px; }
-  .ml-chip[data-side="r"] .ml-chip-box { left: 21px; }
-  .ml-chip[data-side="d"] .ml-chip-line { height: 14px; }
-  .ml-chip[data-side="d"] .ml-chip-box { top: 19px; }
+.ml-lp-pill {
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 14px;
+  background: var(--lp-cream); color: var(--lp-cocoa); font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em;
+  box-shadow: 0 1px 0 rgb(59 42 34 / 8%);
 }
-.ml-photo-hero[data-armed] .ml-chip > *, .ml-photo-hero[data-armed] .ml-hero-sum, .ml-photo-hero[data-armed] .ml-hero-status { opacity: 0; }
-.ml-photo-hero[data-in] .ml-chip-dot { animation: ml-chip-dot 420ms var(--spring-ui) both; animation-delay: var(--d); }
-.ml-photo-hero[data-in] .ml-chip-line { animation: ml-chip-line 320ms ease-out both; animation-delay: calc(var(--d) + 120ms); }
-.ml-photo-hero[data-in] .ml-chip-box { animation: ml-chip-box 520ms var(--spring-ui) both; animation-delay: calc(var(--d) + 220ms); }
-.ml-photo-hero[data-in] .ml-hero-status { animation: ml-chip-fade 400ms ease-out 250ms both; }
+.ml-landing .ml-lp-btn { background: var(--lp-cocoa); color: var(--lp-butter); font-weight: 800; box-shadow: 0 10px 22px -10px rgb(59 42 34 / 60%); }
+.ml-landing .ml-lp-btn:hover { background: #2A1D17; }
+.ml-landing .ml-lp-ghost { border: 2px solid var(--lp-cocoa); color: var(--lp-cocoa); font-weight: 800; background: transparent; }
+.ml-landing .ml-lp-ghost:hover { background: rgb(59 42 34 / 6%); }
+.ml-landing .ml-lp-btn-light { background: var(--lp-butter); color: var(--lp-cocoa); font-weight: 800; }
+.ml-landing .ml-lp-btn-light:hover { background: var(--lp-cream); }
+.ml-lp-cta {
+  background: radial-gradient(70% 90% at 50% 120%, rgb(232 96 76 / 45%) 0%, transparent 70%), var(--lp-cocoa);
+  color: var(--lp-cream);
+}
+.ml-lp-cta h2 { color: var(--lp-butter); }
+
+/* Özellik karoları: fotoğraf tam kaplar, metin alttaki kakao degradenin üstünde (krem yazı, AA). */
+.ml-bento {
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  border-radius: 28px; color: var(--lp-cream); box-shadow: var(--lp-shadow); isolation: isolate;
+}
+.ml-bento::after {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(to top, rgb(43 30 24 / 92%) 0%, rgb(43 30 24 / 60%) 35%, transparent 70%);
+}
+.ml-bento > div { z-index: 1; }
+
+/* Adımlar: numara halkalarını birleştiren kesikli çizgi (masaüstünde yatay, mobilde dikey). */
+@media (min-width: 768px) {
+  .ml-steps::before { content: ""; position: absolute; left: 16.66%; right: 16.66%; top: 35px; height: 0; border-top: 3px dashed rgb(59 42 34 / 35%); }
+}
+.ml-steps > li > b { box-shadow: 0 0 0 8px var(--lp-mint); }
+
+/* ── Açılış akışı: fotoğraf → kesikli çizgi + AI düğümü → veri kartı. Görünür olunca kök [data-in] alır;
+   işaretler sırayla gelir, çizgi aşağı çizilir, kart yükselir, satırlar sırayla belirir. Hareket azaltılmışsa son hâl sabit. */
+.ml-pin {
+  position: absolute; z-index: 2; list-style: none; translate: -50% -50%;
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--lp-tomato-ink); color: var(--lp-cream); font: 800 14px/1 var(--ml-font-sans);
+  box-shadow: 0 0 0 3px var(--lp-cream), 0 6px 14px rgb(59 42 34 / 40%);
+}
+@media (max-width: 639px) { .ml-pin { width: 24px; height: 24px; font-size: 12px; box-shadow: 0 0 0 2.5px var(--lp-cream), 0 4px 10px rgb(59 42 34 / 40%); } }
+.ml-flow-photo { rotate: -1.2deg; }
+.ml-flow-line { position: absolute; top: 10px; bottom: 14px; left: 50%; width: 0; border-left: 3px dashed var(--lp-cocoa); translate: -1.5px 0; transform-origin: top; opacity: 0.55; }
+.ml-flow-arrow { color: var(--lp-cocoa); }
+.ml-hero-sum { rotate: 1deg; }
+.ml-photo-hero[data-armed] .ml-pin, .ml-photo-hero[data-armed] .ml-hero-status, .ml-photo-hero[data-armed] .ml-flow-line,
+.ml-photo-hero[data-armed] .ml-flow-node, .ml-photo-hero[data-armed] .ml-flow-arrow, .ml-photo-hero[data-armed] .ml-hero-sum,
+.ml-photo-hero[data-armed] .ml-row { opacity: 0; }
+.ml-photo-hero[data-in] .ml-pin { animation: ml-chip-dot 420ms var(--spring-ui) both; animation-delay: var(--d); }
+.ml-photo-hero[data-in] .ml-hero-status { animation: ml-chip-fade 400ms ease-out 150ms both; }
+.ml-photo-hero[data-in] .ml-flow-line { animation: ml-flow-draw 500ms ease-out 1000ms both; }
+.ml-photo-hero[data-in] .ml-flow-node { animation: ml-chip-fade 300ms ease-out 1150ms both; }
+.ml-photo-hero[data-in] .ml-flow-arrow { animation: ml-chip-fade 250ms ease-out 1450ms both; }
 .ml-photo-hero[data-in] .ml-hero-sum { animation: ml-chip-rise 700ms var(--spring-ui) 1500ms both; }
+.ml-photo-hero[data-in] .ml-row { animation: ml-chip-box 520ms var(--spring-ui) both; animation-delay: calc(var(--d) + 1000ms); }
+@keyframes ml-flow-draw { from { opacity: 0; transform: scaleY(0); } to { opacity: 0.55; transform: none; } }
 @keyframes ml-chip-dot { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
-@keyframes ml-chip-line { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @keyframes ml-chip-box { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes ml-chip-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ml-chip-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .ml-photo-hero .ml-chip > *, .ml-photo-hero .ml-hero-sum, .ml-photo-hero .ml-hero-status { animation: none !important; opacity: 1 !important; }
+  .ml-photo-hero .ml-pin, .ml-photo-hero .ml-hero-status, .ml-photo-hero .ml-flow-line, .ml-photo-hero .ml-flow-node,
+  .ml-photo-hero .ml-flow-arrow, .ml-photo-hero .ml-hero-sum, .ml-photo-hero .ml-row { animation: none !important; }
+  .ml-photo-hero .ml-pin, .ml-photo-hero .ml-hero-status, .ml-photo-hero .ml-flow-node, .ml-photo-hero .ml-flow-arrow,
+  .ml-photo-hero .ml-hero-sum, .ml-photo-hero .ml-row { opacity: 1 !important; }
+  .ml-photo-hero .ml-flow-line { opacity: 0.55 !important; }
 }

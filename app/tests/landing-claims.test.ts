@@ -34,8 +34,8 @@ describe("landing page claims", () => {
   it("hero kcal values are sample values and every one is labelled as such", () => {
     // Kalori sayıları yalnız açılış fotoğrafındaki örnek çiplerde; ana sayfa dosyasında sayısal kalori yok.
     expect(src).not.toMatch(/\d+\s*kcal/);
-    // Her çip, durum rozeti ve özet kartı "örnek" etiketini taşır.
-    expect(hero).toMatch(/kcal<\/b><span className="ml-chip-note"> · \{it\.note\}<\/span> · \{labels\.sample\}<\/small>/);
+    // Durum rozeti, veri kartındaki her satır ve kartın başı "örnek" etiketini taşır.
+    expect(hero).toMatch(/\{it\.note\} · \{labels\.sample\}<\/small>/);
     expect(hero).toMatch(/\{labels\.done\} · \{labels\.sample\}/);
     expect(hero).toMatch(/\{labels\.sampleNote\}/);
     expect(hero.match(/\{labels\.sample\}/g)!.length).toBeGreaterThanOrEqual(3);
