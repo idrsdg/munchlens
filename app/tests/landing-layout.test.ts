@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Açılış düzeni: dikey, ortalı "fotoğraftan veriye" akışı; sol yazı / sağ görsel bölünmesi yok. Pastel palet yalnız
+// Açılış düzeni: başlık ortalı, altında "fotoğraftan veriye" akışı ilk ekranda; sol yazı / sağ görsel bölünmesi yok. Pastel palet yalnız
 // .ml-landing kapsamında; metin renkleri her zeminde WCAG AA; yazı tipleri kendi sunucumuzdan.
 const root = join(__dirname, "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
@@ -25,13 +25,32 @@ describe("landing layout: centered photo-to-data flow", () => {
     expect(page).not.toMatch(/grid-cols-\[minmax|md:grid-cols-\[240px_1fr\]|lg:grid-cols-2/);
   });
 
-  it("flow goes photo → link → data card, top to bottom", () => {
+  it("flow goes photo → link → data card; horizontal on desktop, card overlaps photo on mobile", () => {
     expect(hero).toContain('data-flow="photo-to-data"');
-    const iPhoto = hero.indexOf("ml-flow-photo"), iLink = hero.indexOf("ml-flow-link"), iData = hero.indexOf("ml-hero-sum w-full");
+    const iPhoto = hero.indexOf("ml-flow-photo"), iLink = hero.indexOf("ml-flow-link"), iData = hero.indexOf("ml-hero-sum relative");
     expect(iPhoto).toBeGreaterThan(0);
     expect(iLink).toBeGreaterThan(iPhoto);
     expect(iData).toBeGreaterThan(iLink);
-    expect(hero).toMatch(/className=\{cn\("ml-photo-hero relative mx-auto flex w-full flex-col items-center"/);
+    expect(hero).toMatch(/"ml-photo-hero relative mx-auto flex w-full flex-col items-center md:flex-row/);
+    expect(hero).toMatch(/ml-flow-link relative hidden [^"]*md:flex/);
+    expect(hero).toMatch(/ml-hero-sum relative z-\[3\] -mt-12 [^"]*md:mt-0/);
+  });
+
+  it("whole flow fits above the fold: compact headline and spacing scaled by viewport height", () => {
+    // 1280x720'de kalori kartının tamamı ilk ekranda (CDP ölçümü: kart alt kenarı 680 px). Başlık yüksekliğe göre büyür.
+    expect(css).toMatch(/\.ml-hero-title \{ font-size: 34px; \}/);
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(min-height: 840px\) \{\s*\.ml-hero-title \{ font-size: 58px; \}/);
+    expect(css).toMatch(/--ml-photo-w: min\(46vw, 540px\)/);
+    expect(page).toMatch(/ml-lp-hero relative pb-14 pt-5 md:pb-20 md:pt-4/);
+    expect(page).not.toMatch(/md:text-\[78px\]|mt-14 md:mt-20/);
+  });
+
+  it("hero animation starts on mount (no visibility threshold) and pins lead their matching rows", () => {
+    expect(hero).not.toMatch(/IntersectionObserver|threshold/);
+    expect(hero).toMatch(/requestAnimationFrame\(\(\) => el\.setAttribute\("data-in", ""\)\)/);
+    expect(hero).toMatch(/"--d": `\$\{PIN_AT\(i\)\}ms`/);
+    expect(hero).toMatch(/"--d": `\$\{PIN_AT\(i\) \+ ROW_LAG\}ms`/);
+    expect(css).toMatch(/\.ml-photo-hero\[data-in\] \.ml-row \{ animation: ml-chip-box [^}]*animation-delay: var\(--d\); \}/);
   });
 
   it("features are a bento grid with one large tile", () => {

@@ -423,8 +423,19 @@
 }
 .ml-steps > li > b { box-shadow: 0 0 0 8px var(--lp-mint); }
 
-/* ── Açılış akışı: fotoğraf → kesikli çizgi + AI düğümü → veri kartı. Görünür olunca kök [data-in] alır;
-   işaretler sırayla gelir, çizgi aşağı çizilir, kart yükselir, satırlar sırayla belirir. Hareket azaltılmışsa son hâl sabit. */
+/* ── Açılış akışı: fotoğraf → kesikli çizgi + AI hapı → veri kartı; tamamı ilk ekranda. Başlık ve fotoğraf ekran
+   yüksekliğine göre ölçeklenir (1280x720'de kart tam görünür). Takılınca kök hemen [data-in] alır: işaret i belirir,
+   ardından kartta aynı numaralı satır gelir. Hareket azaltılmışsa son hâl sabit. */
+.ml-hero-title { font-size: 34px; }
+.ml-photo-hero { --ml-photo-w: 520px; --ml-card-w: 340px; }
+@media (min-width: 768px) {
+  .ml-hero-title { font-size: 48px; }
+  .ml-photo-hero { --ml-photo-w: min(46vw, 540px); }
+}
+@media (min-width: 768px) and (min-height: 840px) {
+  .ml-hero-title { font-size: 58px; }
+  .ml-photo-hero { --ml-photo-w: min(46vw, 600px); --ml-card-w: 360px; }
+}
 .ml-pin {
   position: absolute; z-index: 2; list-style: none; translate: -50% -50%;
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
@@ -433,20 +444,21 @@
 }
 @media (max-width: 639px) { .ml-pin { width: 24px; height: 24px; font-size: 12px; box-shadow: 0 0 0 2.5px var(--lp-cream), 0 4px 10px rgb(59 42 34 / 40%); } }
 .ml-flow-photo { rotate: -1.2deg; }
-.ml-flow-line { position: absolute; top: 10px; bottom: 14px; left: 50%; width: 0; border-left: 3px dashed var(--lp-cocoa); translate: -1.5px 0; transform-origin: top; opacity: 0.55; }
+.ml-flow-line { position: absolute; left: 8px; right: 10px; top: 50%; height: 0; border-top: 3px dashed var(--lp-cocoa); translate: 0 -1.5px; transform-origin: left; opacity: 0.55; }
 .ml-flow-arrow { color: var(--lp-cocoa); }
 .ml-hero-sum { rotate: 1deg; }
 .ml-photo-hero[data-armed] .ml-pin, .ml-photo-hero[data-armed] .ml-hero-status, .ml-photo-hero[data-armed] .ml-flow-line,
 .ml-photo-hero[data-armed] .ml-flow-node, .ml-photo-hero[data-armed] .ml-flow-arrow, .ml-photo-hero[data-armed] .ml-hero-sum,
 .ml-photo-hero[data-armed] .ml-row { opacity: 0; }
-.ml-photo-hero[data-in] .ml-pin { animation: ml-chip-dot 420ms var(--spring-ui) both; animation-delay: var(--d); }
-.ml-photo-hero[data-in] .ml-hero-status { animation: ml-chip-fade 400ms ease-out 150ms both; }
-.ml-photo-hero[data-in] .ml-flow-line { animation: ml-flow-draw 500ms ease-out 1000ms both; }
-.ml-photo-hero[data-in] .ml-flow-node { animation: ml-chip-fade 300ms ease-out 1150ms both; }
-.ml-photo-hero[data-in] .ml-flow-arrow { animation: ml-chip-fade 250ms ease-out 1450ms both; }
-.ml-photo-hero[data-in] .ml-hero-sum { animation: ml-chip-rise 700ms var(--spring-ui) 1500ms both; }
-.ml-photo-hero[data-in] .ml-row { animation: ml-chip-box 520ms var(--spring-ui) both; animation-delay: calc(var(--d) + 1000ms); }
-@keyframes ml-flow-draw { from { opacity: 0; transform: scaleY(0); } to { opacity: 0.55; transform: none; } }
+.ml-photo-hero[data-in] .ml-pin { animation: ml-chip-dot 420ms var(--spring-ui) both, ml-pin-ping 900ms ease-out; animation-delay: var(--d), var(--d); }
+.ml-photo-hero[data-in] .ml-flow-line { animation: ml-flow-draw 450ms ease-out 80ms both; }
+.ml-photo-hero[data-in] .ml-flow-node { animation: ml-chip-fade 300ms ease-out 220ms both; }
+.ml-photo-hero[data-in] .ml-flow-arrow { animation: ml-chip-fade 250ms ease-out 450ms both; }
+.ml-photo-hero[data-in] .ml-hero-sum { animation: ml-chip-rise 600ms var(--spring-ui) 120ms both; }
+.ml-photo-hero[data-in] .ml-row { animation: ml-chip-box 460ms var(--spring-ui) both; animation-delay: var(--d); }
+.ml-photo-hero[data-in] .ml-hero-status { animation: ml-chip-fade 400ms ease-out 2300ms both; }
+@keyframes ml-pin-ping { from { box-shadow: 0 0 0 3px var(--lp-cream), 0 0 0 3px rgb(232 96 76 / 55%); } to { box-shadow: 0 0 0 3px var(--lp-cream), 0 0 0 18px rgb(232 96 76 / 0%); } }
+@keyframes ml-flow-draw { from { opacity: 0; transform: scaleX(0); } to { opacity: 0.55; transform: none; } }
 @keyframes ml-chip-dot { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
 @keyframes ml-chip-box { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes ml-chip-fade { from { opacity: 0; } to { opacity: 1; } }

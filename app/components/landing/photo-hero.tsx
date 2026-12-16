@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "@/lib/motion/spring";
 
 /**
- * Açılış imzası: "fotoğraftan veriye" akışı, dikey ve ortalı. Üstte gerçek, üstten çekilmiş öğle kasesi fotoğrafı
- * (numaralı işaretler), ortada aşağı akan kesikli çizgi + "AI" düğümü, altta besin etiketi gibi yapılandırılmış veri
- * kartı (aynı numaralı satırlar, toplam kalori, makro çubuğu). Sol-sağ bölünme yok.
+ * Açılış imzası: "fotoğraftan veriye" akışı, ilk ekranda tamamı görünür. Masaüstünde yatay: solda gerçek, üstten
+ * çekilmiş öğle kasesi fotoğrafı (numaralı işaretler) → ortada kesikli çizgi + "AI" hapı + ok → sağda besin etiketi
+ * gibi veri kartı (aynı numaralı satırlar, toplam kalori, makro çubuğu). Mobilde fotoğraf üstte, kart fotoğrafın alt
+ * kenarına biner; toplam kalori satırı ilk ekranda kalır. Metin-sol / görsel-sağ kalıbı değil: başlık üstte ortalı.
  *
- *  - Saf CSS animasyonu + tek kısa sayaç (rAF); WebGL yok. Bir kez oynar, döngü yok.
+ *  - Saf CSS animasyonu + kısa sayaç (rAF); WebGL yok. Bir kez oynar, döngü yok.
+ *  - Animasyon takılınca hemen başlar (hero her zaman ilk ekranda; görünürlük eşiği beklenmez).
+ *    İşaret i belirir → 200 ms sonra kartta aynı numaralı satır belirir → toplam o satırın kalorisi kadar artar.
  *  - Sunucu HTML'i son hâli gösterir (JS yoksa da okunur); hareket azaltılmışsa son hâl sabit kalır.
  *  - Tüm kalori/makro değerleri ÖRNEKTİR; durum rozeti, her satır ve veri kartı "örnek" yazar (tests/landing-claims.test.ts).
  *
@@ -37,33 +40,43 @@ export const PLATE_SAMPLE: { kcal: number; u: number; v: number }[] = [
 ];
 export const PLATE_TOTAL = { kcal: PLATE_SAMPLE.reduce((a, x) => a + x.kcal, 0), p: 9, c: 48, f: 17 };
 
+/** Zaman çizelgesi (ms): işaret i, satır i (işaretten ROW_LAG sonra). CSS gecikmeleri satır içi --d ile gelir. */
+export const PIN_AT = (i: number) => 350 + i * 520;
+export const ROW_LAG = 220;
+
 export default function PhotoHero({ labels, locale, className }: { labels: PhotoHeroLabels; locale: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current, num = numRef.current;
-    if (!el || !num || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
+    if (!el || !num || prefersReducedMotion()) return;
     el.setAttribute("data-armed", "");
     num.textContent = "0";
-    let raf = 0, timer = 0;
     const nf = new Intl.NumberFormat(locale);
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      el.setAttribute("data-in", "");
-      timer = window.setTimeout(() => {
-        const t0 = performance.now(), dur = 900;
-        const tick = (now: number) => {
-          const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
-          num.textContent = nf.format(Math.round(PLATE_TOTAL.kcal * eased));
-          if (k < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      }, 1700);
-    }, { threshold: 0.2 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); clearTimeout(timer); };
+    let raf = 0, shown = 0;
+    const timers: number[] = [];
+    // Her satır geldiğinde toplam o satırın kalorisi kadar artar (işaret → satır → toplam bağı).
+    const countTo = (target: number) => {
+      cancelAnimationFrame(raf);
+      const from = shown, t0 = performance.now(), dur = 380;
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+        shown = Math.round(from + (target - from) * eased);
+        num.textContent = nf.format(shown);
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    // Bir sonraki karede başlat: takılı (gizli) hâl boyanır, sonra hemen oynar. Görünürlük eşiği yok.
+    raf = requestAnimationFrame(() => el.setAttribute("data-in", ""));
+    let sum = 0;
+    PLATE_SAMPLE.forEach((s, i) => {
+      sum += s.kcal;
+      const target = sum;
+      timers.push(window.setTimeout(() => countTo(target), PIN_AT(i) + ROW_LAG));
+    });
+    return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
   }, [locale]);
 
   const macros = [
@@ -75,10 +88,10 @@ export default function PhotoHero({ labels, locale, className }: { labels: Photo
   const kcalSum = kcalOf.reduce((a, b) => a + b, 0);
 
   return (
-    <div ref={ref} data-flow="photo-to-data" className={cn("ml-photo-hero relative mx-auto flex w-full flex-col items-center", className)}>
+    <div ref={ref} data-flow="photo-to-data" className={cn("ml-photo-hero relative mx-auto flex w-full flex-col items-center md:flex-row md:items-center md:justify-center", className)}>
       {/* 1 · Fotoğraf */}
-      <figure className="ml-flow-photo relative w-full max-w-[680px] rounded-[28px] bg-[var(--lp-cream)] p-2.5 shadow-[var(--lp-shadow)] md:p-3">
-        <div className="relative overflow-hidden rounded-[20px]">
+      <figure className="ml-flow-photo relative w-full max-w-[520px] shrink-0 rounded-[24px] bg-[var(--lp-cream)] p-2 shadow-[var(--lp-shadow)] md:w-[var(--ml-photo-w)] md:max-w-none md:rounded-[28px] md:p-2.5">
+        <div className="relative overflow-hidden rounded-[18px] md:rounded-[20px]">
           <img
             src="/photos/ogle-kasesi.webp"
             alt={labels.alt}
@@ -88,13 +101,13 @@ export default function PhotoHero({ labels, locale, className }: { labels: Photo
             decoding="async"
             className="block aspect-[1400/934] w-full object-cover"
           />
-          <span className="ml-hero-status absolute right-3 top-3 md:right-auto md:left-4 inline-flex items-center gap-2 rounded-full bg-[var(--lp-cream)] px-3 py-1.5 text-[12px] font-bold text-[var(--lp-cocoa)] shadow-[0_6px_16px_-6px_rgb(59_42_34/40%)] md:top-4">
+          <span className="ml-hero-status absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--lp-cream)] px-2.5 py-1 text-[11px] md:left-3 md:right-auto md:top-3 md:gap-2 md:px-3 md:py-1.5 md:text-[12px] font-bold text-[var(--lp-cocoa)] shadow-[0_6px_16px_-6px_rgb(59_42_34/40%)]">
             <i className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--lp-tomato)]" />
             {labels.done} · {labels.sample}
           </span>
           <ol aria-hidden className="absolute inset-0">
             {PLATE_SAMPLE.map((s, i) => (
-              <li key={i} className="ml-pin" style={{ left: `${s.u * 100}%`, top: `${s.v * 100}%`, "--d": `${250 + i * 200}ms` } as CSSProperties}>
+              <li key={i} className="ml-pin" style={{ left: `${s.u * 100}%`, top: `${s.v * 100}%`, "--d": `${PIN_AT(i)}ms` } as CSSProperties}>
                 {i + 1}
               </li>
             ))}
@@ -102,49 +115,49 @@ export default function PhotoHero({ labels, locale, className }: { labels: Photo
         </div>
       </figure>
 
-      {/* 2 · Akış: aşağı inen kesikli çizgi + AI düğümü + ok */}
-      <div aria-hidden className="ml-flow-link relative flex h-[132px] w-full flex-col items-center md:h-[150px]">
+      {/* 2 · Akış (yalnız masaüstü): sağa akan kesikli çizgi + AI hapı + ok */}
+      <div aria-hidden className="ml-flow-link relative hidden h-[60px] w-[150px] shrink-0 items-center justify-center md:flex lg:w-[176px]">
         <i className="ml-flow-line" />
-        <span className="ml-flow-node absolute top-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-full bg-[var(--lp-cocoa)] px-4 py-2 text-[12.5px] font-bold text-[var(--lp-butter)]">
+        <span className="ml-flow-node relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--lp-cocoa)] px-3 py-1.5 text-[12px] font-bold text-[var(--lp-butter)]">
           <i className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--lp-tomato)]" />
           {labels.analyzing}
         </span>
-        <svg viewBox="0 0 20 12" className="ml-flow-arrow absolute bottom-0 h-3 w-5"><path d="M2 2l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg viewBox="0 0 12 20" className="ml-flow-arrow absolute right-1 top-1/2 h-5 w-3 -translate-y-1/2"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </div>
 
-      {/* 3 · Yapılandırılmış veri (örnek) — besin etiketi düzeni */}
-      <div className="ml-hero-sum w-full max-w-[440px] text-left rounded-[24px] bg-[var(--lp-cream)] p-5 text-[var(--lp-cocoa)] shadow-[var(--lp-shadow)] md:p-6">
+      {/* 3 · Yapılandırılmış veri (örnek) — besin etiketi düzeni; mobilde fotoğrafın alt kenarına biner */}
+      <div className="ml-hero-sum relative z-[3] -mt-12 w-[92%] max-w-[400px] shrink-0 rounded-[22px] bg-[var(--lp-cream)] p-4 text-left text-[var(--lp-cocoa)] shadow-[var(--lp-shadow)] md:mt-0 md:w-[var(--ml-card-w)] md:max-w-none md:px-5 md:py-4 [@media(min-width:768px)_and_(min-height:840px)]:py-5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="ml-lp-display text-[20px] leading-none">{labels.title}</span>
+          <span className="ml-lp-display text-[18px] leading-none">{labels.title}</span>
           <span className="rounded-full bg-[var(--lp-butter)] px-2.5 py-1 text-[11.5px] font-bold">{labels.sample}</span>
         </div>
-        <p className="mt-4 flex items-baseline gap-2 border-b-[6px] border-[var(--lp-cocoa)] pb-3">
-          <span className="ml-num text-[44px] font-extrabold leading-none tracking-[-0.03em]">≈ <span ref={numRef}>{PLATE_TOTAL.kcal}</span></span>
-          <span className="text-[14px] font-semibold text-[var(--lp-cocoa-2)]">kcal · {labels.total}</span>
+        <p className="mt-2.5 flex items-baseline gap-2 border-b-[5px] border-[var(--lp-cocoa)] pb-2">
+          <span className="ml-num text-[36px] font-extrabold leading-none tracking-[-0.03em]">≈ <span ref={numRef}>{PLATE_TOTAL.kcal}</span></span>
+          <span className="text-[13.5px] font-semibold text-[var(--lp-cocoa-2)]">kcal · {labels.total}</span>
         </p>
         <ul aria-label={labels.sampleNote} className="divide-y divide-[var(--lp-rule)]">
           {PLATE_SAMPLE.map((s, i) => {
             const it = labels.items[i];
             if (!it) return null;
             return (
-              <li key={i} className="ml-row flex items-center gap-3 py-2.5" style={{ "--d": `${900 + i * 120}ms` } as CSSProperties}>
-                <b className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--lp-tomato-ink)] text-[12px] font-extrabold text-[var(--lp-cream)]">{i + 1}</b>
+              <li key={i} className="ml-row flex items-center gap-2.5 py-[5px] [@media(min-height:840px)]:py-[7px]" style={{ "--d": `${PIN_AT(i) + ROW_LAG}ms` } as CSSProperties}>
+                <b className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-[var(--lp-tomato-ink)] text-[11.5px] font-extrabold text-[var(--lp-cream)]">{i + 1}</b>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold leading-tight">{it.name}</span>
-                  <small className="block text-[12.5px] font-semibold text-[var(--lp-cocoa-2)]">{it.note} · {labels.sample}</small>
+                  <span className="block truncate text-[14px] font-bold leading-tight">{it.name}</span>
+                  <small className="block truncate text-[12px] font-semibold leading-tight text-[var(--lp-cocoa-2)]">{it.note} · {labels.sample}</small>
                 </span>
-                <b className="ml-num text-[15px] font-extrabold">≈ {s.kcal} kcal</b>
+                <b className="ml-num whitespace-nowrap text-[14px] font-extrabold">≈ {s.kcal} kcal</b>
               </li>
             );
           })}
         </ul>
-        <div className="mt-2 border-t-[3px] border-[var(--lp-cocoa)] pt-4">
-          <div className="flex h-2.5 overflow-hidden rounded-full bg-[var(--lp-rule)]">
+        <div className="mt-1 border-t-[3px] border-[var(--lp-cocoa)] pt-3">
+          <div className="flex h-2 overflow-hidden rounded-full bg-[var(--lp-rule)]">
             {macros.map((m, i) => (
               <i key={m.k} style={{ width: `${(kcalOf[i] / kcalSum) * 100}%`, background: m.color }} className="block h-full" />
             ))}
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-[13px] font-semibold">
+          <div className="mt-2 grid grid-cols-3 gap-2 text-[12.5px] font-semibold">
             {macros.map((m) => (
               <span key={m.k} className="flex items-center gap-1.5 text-[var(--lp-cocoa-2)]">
                 <i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: m.color }} />
@@ -152,7 +165,7 @@ export default function PhotoHero({ labels, locale, className }: { labels: Photo
               </span>
             ))}
           </div>
-          <p className="mt-4 text-center text-[12px] font-semibold text-[var(--lp-cocoa-2)]">{labels.sampleNote}</p>
+          <p className="mt-2 text-center text-[11.5px] font-semibold text-[var(--lp-cocoa-2)]">{labels.sampleNote}</p>
         </div>
       </div>
     </div>

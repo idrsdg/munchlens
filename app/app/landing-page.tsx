@@ -13,7 +13,8 @@ import PhotoHero from "@/components/landing/photo-hero";
 
 // Pastel mutfak: her bölüm kendi pastel zemininde (şeftali açılış, tereyağı özellikler, nane adımlar), koyu kakao
 // metin, domates vurgu. Başlıklar Fraunces, gövde Nunito (.ml-landing kapsamı; uygulamanın geri kalanı aynı tema).
-// Düzen dikey ve ortalı: başlık + çağrı üstte, altında fotoğraftan veriye akış (components/landing/photo-hero).
+// Açılış: başlık + çağrı üstte ortalı, altında fotoğraftan veriye akış (components/landing/photo-hero); akışın tamamı
+// (işaretli fotoğraf + kalori kartı) ilk ekranda görünür, masaüstünde yatay.
 // Özellikler bento ızgara, adımlar yatay zaman çizgisi, kapanış kakao bloğu. Sol yazı / sağ görsel bölünmesi yok.
 // Fotoğraflar: public/photos/KAYNAKLAR.md.
 
@@ -64,23 +65,24 @@ export default function LandingPage() {
         </Wrap>
       </header>
 
-      {/* Hero: ortalı başlık + çağrı, altında fotoğraf → akış → veri kartı */}
-      <section className="ml-lp-hero relative pb-20 pt-10 md:pb-28 md:pt-16">
+      {/* Hero: ortalı başlık + çağrı, altında fotoğraf → AI → veri kartı akışı. Tamamı ilk ekranda (1280x720'de bile):
+          başlık tek satır, boşluklar sıkı; masaüstünde akış yatay, mobilde kart fotoğrafa biner. */}
+      <section className="ml-lp-hero relative pb-14 pt-5 md:pb-20 md:pt-4 [@media(min-width:768px)_and_(min-height:840px)]:pt-7">
         <Wrap className="flex flex-col items-center text-center">
           <span className="ml-lp-pill"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--lp-tomato)]" />{L.aiBadge}</span>
-          <h1 className="ml-serif mt-5 max-w-[15ch] text-[46px] font-semibold leading-[1.02] text-[var(--lp-cocoa)] md:text-[78px]">
+          <h1 className="ml-serif ml-hero-title mt-3 max-w-[16ch] font-semibold leading-[1.04] text-[var(--lp-cocoa)] md:max-w-[24ch]">
             {(() => { const w = L.heroTitle.split(" "); return <>{w.slice(0, -3).join(" ")} <em className="text-[var(--lp-tomato-ink)]">{w.slice(-3).join(" ")}</em></>; })()}
           </h1>
-          <p className="mt-5 max-w-[30em] text-[17px] font-semibold leading-[1.55] text-[var(--lp-cocoa-2)] md:text-[19px]">{L.heroDesc}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="ml-lp-btn"><Link href="/giris">{L.heroCtaPrimary} <ArrowRight /></Link></Button>
-            <Button asChild size="lg" variant="outline" className="ml-lp-ghost"><Link href="/giris">{L.heroCtaSecondary}</Link></Button>
+          <p className="mt-2.5 max-w-[34em] text-[15.5px] font-semibold leading-[1.5] text-[var(--lp-cocoa-2)] md:text-[17px]">{L.heroDesc}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:mt-5">
+            <Button asChild size="lg" className="ml-lp-btn h-12 px-5 md:px-7"><Link href="/giris">{L.heroCtaPrimary} <ArrowRight /></Link></Button>
+            <Button asChild size="lg" variant="outline" className="ml-lp-ghost h-12 px-5 md:px-7"><Link href="/giris">{L.heroCtaSecondary}</Link></Button>
+            <p className="flex w-full justify-center gap-x-4 text-[12.5px] font-bold text-[var(--lp-cocoa-2)] md:ml-2 md:w-auto md:flex-col md:items-start md:gap-0 md:text-left">
+              <span>✓ {L.trustFree}</span><span>✓ {L.trustNoCard}</span>
+            </p>
           </div>
-          <p className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] font-bold text-[var(--lp-cocoa-2)]">
-            <span>✓ {L.trustFree}</span><span>✓ {L.trustNoCard}</span>
-          </p>
           <PhotoHero
-            className="mt-14 md:mt-20"
+            className="mt-6 md:mt-5 [@media(min-width:768px)_and_(min-height:840px)]:mt-8"
             locale={t.dateLocale}
             labels={{
               title: L.plateTitle, alt: L.plateAlt, done: L.plateDone, sample: L.sample, sampleNote: L.sampleNote,
